@@ -1,5 +1,5 @@
 # Markety · Punto de venta e inventario
-hecho solo por Joaquín cornejo
+
 
 Markety es una aplicación local para minimarkets en Chile. Permite vender por unidad o por peso, controlar el inventario, registrar fiados y cerrar la caja. Funciona sin internet una vez instalada. Cada negocio tiene su propia configuración y base de datos SQLite.
 
