@@ -1,0 +1,19 @@
+@media (max-width: 1100px) {
+  main {
+    padding: 16px;
+  }
+  section {
+    padding: 15px;
+  }
+  aside {
+    width: 195px;
+  }
+}
+@media (max-width: 850px) {
+  aside {
+    width: 74px;
+  }
+  aside span {
+    display: none;
+  }
+}

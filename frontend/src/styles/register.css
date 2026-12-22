@@ -1,0 +1,82 @@
+.shift-badge {
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #7d4219;
+  background: #fff0cd;
+}
+.shift-badge.opened {
+  background: #d8f5e7;
+  color: #155541;
+}
+.totals > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.totals strong {
+  margin: 0;
+  font-size: 22px;
+}
+.register a {
+  display: inline-block;
+  font-weight: 600;
+  text-decoration: underline;
+  margin-top: 14px;
+}
+.commerce select {
+  background: var(--bg);
+  padding: 9px;
+  border-radius: 8px;
+  width: 100%;
+  border: 1px solid var(--line);
+}
+details {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.stock {
+  color: #176549;
+  background: #e0f6ed;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.stock.low {
+  color: #784308;
+  background: #fff0cd;
+}
+.stock.none {
+  color: #942020;
+  background: #ffe3dd;
+}
+@media print {
+  body:has(.print-close)
+    :is(
+      aside,
+      header,
+      main > small,
+      main > h1,
+      button,
+      .register section:first-child
+    ) {
+    display: none;
+  }
+  body:has(.print-close) :is(.app, main, .register, .print-close, .split) {
+    display: block;
+    background: white;
+    color: black;
+    padding: 0;
+    border: 0;
+  }
+}

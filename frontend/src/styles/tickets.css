@@ -1,0 +1,83 @@
+.sale-tabs,
+.tab-strip,
+.preview-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sale-tabs {
+  margin-bottom: 12px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.tab-strip {
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1 1 220px;
+  padding: 3px;
+}
+.sale-tabs button,
+.preview-tools button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 10px 12px;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.sale-tabs button[aria-pressed='true'],
+.preview-tools button[aria-pressed='true'] {
+  background: var(--brand);
+  color: var(--ink);
+}
+.sale-tabs button small {
+  color: inherit;
+  font-size: 12px;
+}
+.preview-tools {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.receipt .thermal {
+  margin: auto;
+  max-width: 100%;
+  background: white;
+  color: #161616;
+  border: 1px dashed #abb7b9;
+  padding: 4mm;
+  font:
+    12px/1.5 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.thermal small {
+  color: #363636;
+  font-size: 11px;
+}
+.thermal h2 {
+  font-size: 15px;
+}
+.thermal strong {
+  font-size: 18px;
+}
+.thermal .row {
+  padding: 6px 0;
+  border-top: 1px dashed #888;
+  flex-wrap: wrap;
+}
+.receipt > .row {
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+@media print {
+  .preview-tools,
+  .sale-tabs,
+  .receipt > .row {
+    display: none !important;
+  }
+  .receipt .thermal {
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+}

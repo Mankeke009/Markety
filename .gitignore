@@ -1,0 +1,16 @@
+.tools/
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.db*
+*.sqlite*
+*.log
+*.exe
+*.dll
+.env*
+data/
+backups/
+*.key
+*.pem
+*.tmp

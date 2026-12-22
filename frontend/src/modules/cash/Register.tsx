@@ -1,0 +1,297 @@
+import { useState } from 'react'
+import type { Register } from './model'
+import { money, dateCL } from '../../shared/commerce'
+import { Totals, Closing, Log, amount } from './Reports'
+
+export function Cash({
+  reg,
+  admin,
+  pos = false,
+  pendingSales = 0,
+}: {
+  reg: Register
+  admin: boolean
+  pos?: boolean
+  pendingSales?: number
+}) {
+  const { shift: s, act, busy, check } = reg
+  const [start, initial] = useState('')
+  const [counted, count] = useState('')
+  const [reserve, leave] = useState('')
+  const [log, toggle] = useState(false)
+  if (!s) return null
+  function open(opening: number | null) {
+    if (
+      s?.id &&
+      !confirm(
+        'Al empezar otra jornada ya no podrás reabrir la anterior. ¿Continuar?',
+      )
+    )
+      return
+    void act('register/open', { opening, previous: s?.id }).then((ok) => {
+      if (ok) location.hash = 'ventas'
+    })
+  }
+  return (
+    <fieldset disabled={busy} className="commerce register">
+      {admin && !pos && (
+        <button className="mb-3" onClick={() => toggle(!log)}>
+          {log ? 'Volver a caja' : 'Ver historial de caja'}
+        </button>
+      )}
+      {log ? (
+        <Log />
+      ) : !s.active ? (
+        <div className="split commerce">
+          <section>
+            <h2>
+              {s.id ? 'Caja cerrada · Jornada #' + s.id : 'Empezar el día'}
+            </h2>
+            {s.closed && <p>Último cierre · {dateCL(s.closed)}</p>}
+            {s.id && admin && (
+              <button
+                className="primary my-4"
+                onClick={() => {
+                  if (
+                    confirm(
+                      'Se conservará el fondo inicial. Si retiraste dinero, regístralo como retiro al reabrir. ¿Reabrir esta jornada?',
+                    )
+                  )
+                    void act('register/reopen', check).then((ok) => {
+                      if (ok) location.hash = 'ventas'
+                    })
+                }}
+              >
+                Reabrir caja
+              </button>
+            )}
+            {s.id && !admin && (
+              <p>
+                Solicita al administrador que reabra la última jornada si
+                necesitas agregar ventas.
+              </p>
+            )}
+            {s.id && <h2>Empezar otra jornada</h2>}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                open(start === '' ? null : Number(start))
+              }}
+            >
+              <label>
+                Dinero inicial (opcional)
+                <input
+                  type="number"
+                  min="0"
+                  max="999999999999"
+                  value={start}
+                  onChange={(e) => initial(e.target.value)}
+                  placeholder="Ej. 30000"
+                />
+              </label>
+              {s.reserve != null && (
+                <button
+                  type="button"
+                  onClick={() => initial(String(s.reserve))}
+                >
+                  Usar fondo anterior · {money(s.reserve)}
+                </button>
+              )}
+              <small>
+                En blanco no se calcula la diferencia de efectivo. Escribe 0 si
+                empiezas sin dinero.
+              </small>
+              <button className="primary">
+                {s.id ? 'Comenzar nueva jornada' : 'Empezar el día'}
+              </button>
+              <button type="button" onClick={() => open(null)}>
+                Comenzar sin monto
+              </button>
+            </form>
+          </section>
+          {s.close ? (
+            <section className="print-close">
+              <h2>Cierre de jornada #{s.id}</h2>
+              <Closing c={s.close} />
+              <button onClick={() => window.print()}>Imprimir cierre</button>
+            </section>
+          ) : (
+            <section>
+              <h2>{s.id ? 'Jornada finalizada' : 'Prepara tu caja'}</h2>
+              {s.id ? (
+                <a href="#caja">Consultar último cierre</a>
+              ) : (
+                <p>
+                  El fondo inicial sirve para dar vuelto. Las ganancias dependen
+                  de las ventas, costos y gastos registrados.
+                </p>
+              )}
+            </section>
+          )}
+        </div>
+      ) : s.report ? (
+        <div className="commerce split">
+          <section>
+            <h2>Jornada #{s.id}</h2>
+            <small>
+              {s.actor} · {dateCL(s.opened)}
+            </small>
+            <Totals r={s.report} />
+            <div className="row">
+              Fondo inicial<b>{amount(s.opening)}</b>
+            </div>
+            <div className="row">
+              Efectivo esperado<b>{amount(s.report.expected)}</b>
+            </div>
+            {admin && (
+              <details>
+                <summary>Corregir fondo inicial</summary>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    const form = e.currentTarget
+                    const f = new FormData(form)
+                    if (
+                      await act('register/correct', {
+                        ...check,
+                        opening: Number(f.get('opening')),
+                        reason: f.get('reason'),
+                      })
+                    )
+                      form.reset()
+                  }}
+                >
+                  <label>
+                    Fondo inicial corregido
+                    <input type="number" required min="0" name="opening" />
+                  </label>
+                  <label>
+                    Motivo de la corrección
+                    <input
+                      required
+                      minLength={3}
+                      maxLength={150}
+                      name="reason"
+                    />
+                  </label>
+                  <button className="primary">Actualizar fondo</button>
+                </form>
+              </details>
+            )}
+            <a href="#ventas">Continuar vendiendo</a>
+          </section>
+          <section>
+            {admin && (
+              <details>
+                <summary>Registrar gasto, retiro o ingreso</summary>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    const form = e.currentTarget
+                    const f = new FormData(form)
+                    if (
+                      await act('register/move', {
+                        ...check,
+                        kind: f.get('kind'),
+                        amount: Number(f.get('amount')),
+                        reason: f.get('reason'),
+                      })
+                    )
+                      form.reset()
+                  }}
+                >
+                  <label>
+                    Movimiento
+                    <select name="kind">
+                      <option>Gasto</option>
+                      <option>Ingreso</option>
+                      <option>Retiro</option>
+                    </select>
+                  </label>
+                  <label>
+                    Monto en efectivo
+                    <input type="number" min="1" required name="amount" />
+                  </label>
+                  <label>
+                    Motivo
+                    <input
+                      name="reason"
+                      minLength={3}
+                      maxLength={150}
+                      required
+                    />
+                  </label>
+                  <button className="primary">Guardar movimiento</button>
+                </form>
+              </details>
+            )}
+            <h2>Cerrar el día</h2>
+            <p className="my-2">
+              Efectivo esperado · <b>{amount(s.report.expected)}</b>
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const f = new FormData(e.currentTarget)
+                if (
+                  confirm(
+                    pendingSales
+                      ? 'Hay ' +
+                          pendingSales +
+                          ' carritos sin cobrar. ¿Descartarlos y cerrar caja?'
+                      : '¿Confirmar cierre de caja?',
+                  )
+                )
+                  void act('register/close', {
+                    ...check,
+                    counted: Number(counted),
+                    reserve: reserve === '' ? null : Number(reserve),
+                    notes: f.get('notes'),
+                  })
+              }}
+            >
+              <label>
+                Efectivo contado
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  value={counted}
+                  onChange={(e) => count(e.target.value)}
+                />
+              </label>
+              <b>
+                Diferencia ·{' '}
+                {amount(
+                  s.report.expected == null || !counted
+                    ? null
+                    : Number(counted) - s.report.expected,
+                )}
+              </b>
+              <label>
+                Fondo para mañana (opcional)
+                <input
+                  type="number"
+                  min="0"
+                  max={counted || undefined}
+                  value={reserve}
+                  onChange={(e) => leave(e.target.value)}
+                />
+              </label>
+              {counted && reserve && (
+                <p>Para retirar · {money(Number(counted) - Number(reserve))}</p>
+              )}
+              <label>
+                Observaciones
+                <input name="notes" maxLength={250} />
+              </label>
+              <button className="primary">Confirmar cierre</button>
+            </form>
+          </section>
+        </div>
+      ) : (
+        <p>Consultando jornada…</p>
+      )}
+    </fieldset>
+  )
+}

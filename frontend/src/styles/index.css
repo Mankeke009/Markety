@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+@import './base.css';
+@import './navigation.css';
+@import './forms.css';
+@import './responsive.css';
+@import './commerce.css';
+
+@import './register.css';
+@import './basket.css';
+@import './charts.css';
+
+@import './tickets.css';

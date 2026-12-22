@@ -1,0 +1,96 @@
+.commerce.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 38%);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+.commerce section,
+.receipt {
+  overflow-wrap: anywhere;
+}
+.commerce h2 {
+  margin-bottom: 8px;
+}
+.commerce form {
+  gap: 12px;
+  margin-top: 12px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.row small {
+  font-weight: 400;
+}
+.row b {
+  flex-shrink: 0;
+}
+.commerce button:not(.primary),
+.receipt button:not(.primary) {
+  background: var(--bg);
+  padding: 10px 12px;
+  min-height: 42px;
+}
+.commerce button:hover,
+.receipt button:hover {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.catalog {
+  max-height: 55vh;
+  overflow: auto;
+  margin-top: 12px;
+}
+.catalog button {
+  margin-bottom: 6px;
+}
+.pos select {
+  width: 100%;
+  display: block;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 6px;
+}
+.pos .primary {
+  min-height: 52px;
+  font-size: 17px;
+}
+.pos strong {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .commerce.split {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  body:has(.receipt) :is(aside, header, main > small, main > h1, button) {
+    display: none;
+  }
+  body:has(.receipt) :is(.app, main, .receipt) {
+    background: white;
+    color: black;
+    padding: 0;
+    border: none;
+    min-height: 0;
+  }
+  .receipt small {
+    color: black;
+  }
+  .receipt {
+    font-size: 12px;
+  }
+  .receipt strong {
+    font-size: 16px;
+  }
+  .receipt .row {
+    break-inside: avoid;
+    flex-wrap: wrap;
+  }
+}

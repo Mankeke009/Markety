@@ -1,0 +1,84 @@
+body {
+  font:
+    15px/1.45 'Segoe UI',
+    sans-serif;
+}
+.app {
+  --bg: #f3f6f6;
+  --panel: white;
+  --line: #dae3e3;
+  --text: #172f35;
+  --muted: #52676e;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #101a21;
+  --panel: #192932;
+  --text: #edf6f7;
+  --muted: #b7cad1;
+  --line: #36464d;
+}
+main {
+  padding: 26px 32px;
+  max-width: 1350px;
+  margin: auto;
+}
+section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 20px;
+  min-width: 0;
+}
+small {
+  font-size: 14px;
+  color: var(--muted);
+}
+h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 3px 0 18px;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+strong {
+  display: block;
+  font-size: clamp(22px, 2.2vw, 34px);
+  margin-top: 12px;
+  letter-spacing: -0.04em;
+}
+.notice,
+[role='alert'] {
+  background: #fff0cd;
+  color: #654110;
+  padding: 12px 16px;
+  border-radius: 9px;
+}
+[role='alert'] {
+  margin: 12px 0;
+}
+table {
+  width: 100%;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+td,
+th {
+  padding: 12px 3px;
+  border-top: 1px solid var(--line);
+}
+th {
+  font-size: 13px;
+  color: var(--muted);
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}

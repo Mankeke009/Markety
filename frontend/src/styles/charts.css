@@ -1,0 +1,109 @@
+.totals > div.totals {
+  display: block;
+}
+.breakdown {
+  padding: 12px 0;
+}
+.breakdown h3 {
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+.shares {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.shares > div:last-child {
+  flex: 1;
+  min-width: 215px;
+}
+.ring {
+  display: grid;
+  place-items: center;
+  width: 95px;
+  height: 95px;
+  border-radius: 50%;
+  print-color-adjust: exact;
+}
+.ring span {
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 650;
+}
+.share {
+  display: grid;
+  grid-template-columns: 9px 1fr auto auto;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.share i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.share small,
+.hours small {
+  font-size: 12px;
+}
+.hours {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  align-items: end;
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 10px;
+}
+.hours > div {
+  flex: 1;
+  min-width: 32px;
+  max-width: 58px;
+  text-align: center;
+}
+.hours > div > div {
+  background: var(--brand);
+  width: 72%;
+  margin: auto;
+  border-radius: 4px 4px 0 0;
+  print-color-adjust: exact;
+}
+.ticket-list {
+  margin: 8px 0 0;
+}
+.ticket-list summary {
+  padding: 8px;
+  color: var(--text);
+  background: var(--bg);
+  border-radius: 8px;
+}
+.ticket-list label {
+  display: block;
+  margin: 10px 0;
+}
+.ticket,
+.ticket > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+}
+.ticket {
+  font-size: 13px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.ticket > div {
+  flex-direction: column;
+}
+.ticket > div:last-child {
+  text-align: right;
+}
