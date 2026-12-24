@@ -20,6 +20,12 @@ async def local(request: Request, call_next):
 
 
 async def invalid(request, exc):
+    if request.url.path.startswith("/api/proveedores"):
+        return JSONResponse({"detail":"Revisa los datos del proveedor, fecha, cantidades y montos."},422)
+    if request.url.path == "/api/stock-limits":
+        return JSONResponse({"detail":"Usa límites enteros entre 0 y 9999, con máximo positivo."},422)
+    if request.url.path == "/api/supply":
+        return JSONResponse({"detail":"Revisa proveedor, productos, cantidades y costos en pesos enteros."},422)
     if request.url.path == "/api/sales" and any("note" in e["loc"] for e in exc.errors()):
         return JSONResponse({"detail":"La nota debe ser texto de hasta 500 caracteres."},422)
     if request.url.path.startswith(("/api/register","/api/customers","/api/reports")):
@@ -32,7 +38,7 @@ async def invalid(request, exc):
         "phone":"Revisa el teléfono. Usa números, +, espacios, paréntesis o guiones.",
         "tax":"Ingresa un porcentaje entero entre 0 y 100.",
         "username":"Usa entre 3 y 32 letras sin tildes, números, puntos o guiones. Sin espacios.",
-        "password":"Usa de 12 a 128 caracteres, sin contar espacios exteriores para el mínimo.",
+        "password":"Usa de 12 a 128 caracteres." if request.url.path == "/api/users" else "Usa un PIN de 4 a 128 dígitos o una contraseña de 12 a 128 caracteres.",
     }
     fields = {}
     for error in exc.errors():

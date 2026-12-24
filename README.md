@@ -1,67 +1,52 @@
-# Markety · Punto de venta e inventario
+# Markety · Punto de venta local para Windows
 
-Markety es una aplicación local para minimarkets en Chile. Permite vender por unidad o por peso, controlar el inventario, registrar fiados y cerrar la caja. Funciona sin internet una vez instalada. Cada negocio tiene su propia configuración y base de datos SQLite.
+Desde PowerShell, ejecuta `.\iniciar.cmd` para tu negocio, `.\demo.cmd` para la demostración con datos ficticios. Inicio y demo comparten el puerto 8765. No cambies de perfil con ventas pendientes.
 
-**Primera instalación** · Sigue la [guía de instalación](#instalación-limpia-para-desarrollo). Si ya tienes el proyecto instalado, abre PowerShell en la carpeta que contiene este archivo y elige un comando.
+## Acceso local
 
-| Quiero… | Comando | Qué abre |
+El registro se completa una sola vez por perfil. Guarda un PIN administrativo de 4 a 128 dígitos o una contraseña de 12 a 128 caracteres. Después se abre la caja directamente. Las operaciones sin identificación quedan a nombre de **Caja local**. Cualquier persona con acceso al equipo puede vender y operar la caja.
+
+Pulsa **Modo administrador** para editar productos, ajustar stock o entrar en Configuración. Pulsa **Bloquear administración** al terminar. El permiso vence a los 15 minutos y no se hereda al recargar ni abrir otra pestaña. En Configuración puedes cambiar la contraseña indicando la actual.
+
+## Dónde cambiar cada pestaña
+
+Pulsa **Ctrl+P** en VS Code y escribe el nombre del archivo. Cada pantalla está en [frontend/src/modulos](frontend/src/modulos/) junto a sus estilos específicos. El servidor separa las [rutas HTTP](backend/routes/) de las [reglas comerciales](backend/commerce/).
+
+| Pantalla | Interfaz | Servidor |
 |---|---|---|
-| Trabajar con mi negocio | [`.\iniciar.cmd`](iniciar.cmd) | El perfil seleccionado o `principal` por defecto |
-| Probar ventas con productos de ejemplo | [`.\demo.cmd`](demo.cmd) | El perfil independiente `demo_minimarket` |
-| Volver a probar el registro | [`.\registro.cmd`](registro.cmd) | Un perfil nuevo, sin borrar el negocio anterior |
+| Menú, orden, permisos visibles | [navegacion.ts](frontend/src/app/navegacion.ts) y [EspacioTrabajo.tsx](frontend/src/app/EspacioTrabajo.tsx) | [security.py](backend/security.py) |
+| Acceso y registro | [acceso](frontend/src/modulos/acceso/) | [acceso.py](backend/routes/acceso.py) |
+| Punto de venta | [PuntoVenta.tsx](frontend/src/modulos/pos/PuntoVenta.tsx) | [ventas.py](backend/commerce/ventas.py) |
+| Inventario y límites | [inventario](frontend/src/modulos/inventario/) | [inventario.py](backend/commerce/inventario.py) |
+| Recepción, mermas e historial | [Recepciones.tsx](frontend/src/modulos/inventario/Recepciones.tsx) | [recepciones.py](backend/commerce/recepciones.py) |
+| Caja y cierres | [Caja.tsx](frontend/src/modulos/caja/Caja.tsx) | [caja.py](backend/commerce/caja.py) |
+| Clientes y fiados | [clientes](frontend/src/modulos/clientes/) | [clientes.py](backend/routes/clientes.py) |
+| Informes y gráficos | [informes](frontend/src/modulos/informes/) | [informes.py](backend/routes/informes.py) |
+| Usuarios | [Usuarios.tsx](frontend/src/modulos/usuarios/Usuarios.tsx) | [usuarios.py](backend/routes/usuarios.py) |
+| Proveedores | [proveedores](frontend/src/modulos/proveedores/) | [proveedores.py](backend/commerce/proveedores.py) |
+| Configuración y colores | [configuracion](frontend/src/modulos/configuracion/) | [configuracion.py](backend/routes/configuracion.py) |
 
-El inicio normal y la demostración usan el mismo puerto. Detén uno con **Ctrl+C** antes de abrir el otro. Los comprobantes son internos y carecen de validez tributaria.
+En [pos](frontend/src/modulos/pos/), busca **carrito** para cantidades, peso y pestañas, **catalogo** para el lector, **cobro** para pagos y notas y **comprobantes** para impresión. Los comprobantes internos no son boletas del SII.
 
-## Dónde editar cada función
+[compartido](frontend/src/compartido/) contiene la API, controles y formatos. [estilos](frontend/src/estilos/) reúne estilos comunes. [main.py](backend/main.py) conecta las rutas, [db.py](backend/db.py) selecciona la base, [modelos.py](backend/commerce/modelos.py) define las tablas y [versions](backend/migrations/versions/) contiene las migraciones.
 
-Haz clic en los enlaces para abrir el código en GitHub. En VS Code puedes pulsar **Ctrl+P** y escribir el nombre del archivo.
+## Cambios de la revisión 009
 
-| Función | Interfaz · React y TypeScript | Servidor · Python y FastAPI |
-|---|---|---|
-| Registro e inicio de sesión | [Acceso](frontend/src/modules/auth/Access.tsx) y [validaciones](frontend/src/modules/auth/validate.ts) | [Autenticación](backend/routes/auth.py) y [seguridad](backend/security.py) |
-| Nombre, logo, colores y tema | [Configuración](frontend/src/modules/business/Settings.tsx) | [Negocio](backend/routes/business.py) |
-| Punto de venta | [Pantalla principal](frontend/src/modules/pos/Pos.tsx) | [Rutas de venta](backend/routes/sales.py) y [reglas de cobro y anulación](backend/commerce/service.py) |
-| Productos y stock | [Inventario](frontend/src/modules/inventory/Inventory.tsx) y [formulario](frontend/src/modules/inventory/ProductFields.tsx) | [Productos](backend/routes/inventory.py) y [movimientos](backend/commerce/inventory.py) |
-| Apertura, cierre y reapertura | [Caja](frontend/src/modules/cash/Register.tsx) | [Rutas de caja](backend/routes/register.py) y [reglas de jornada](backend/commerce/register.py) |
-| Fiados y abonos | [Clientes](frontend/src/modules/customers/Customers.tsx) | [Cuentas de clientes](backend/routes/customers.py) |
-| Resumen semanal y gráficos | [Informes](frontend/src/modules/cash/Reports.tsx) y [gráficos](frontend/src/modules/cash/SalesChart.tsx) | [Consultas de informes](backend/routes/reports.py) |
-| Empleados y permisos | [Usuarios](frontend/src/modules/users/Users.tsx) | [Gestión de usuarios](backend/routes/users.py) |
+PIN administrativo desde 4 dígitos. En Editar puedes escribir un tipo o elegir uno existente y cambiar la unidad indicando el stock real. Revisa el precio y costo por nueva unidad. Para productos por kilo, deja el stock vacío para vender sin controlar existencias. Cero significa agotado. Puedes cambiar el control en Editar. Los movimientos conservan su unidad original. Para anular una venta anterior debes restablecer su unidad. Los lotes con saldo impiden el cambio.
 
-### Dentro del punto de venta
+## Logo del negocio
 
-La carpeta [`frontend/src/modules/pos/`](frontend/src/modules/pos/) reúne las partes de la pantalla de venta.
+En el registro o en Configuración puedes seleccionar un PNG o JPEG de hasta 1 MB, incluso si supera los 1024 px. Ajusta el zoom y arrastra la imagen o usa las flechas. Solo se guarda el recorte cuadrado optimizado al confirmar el formulario. Cancelar conserva el logo anterior.
 
-- **Escáner y búsqueda** · [Picker.tsx](frontend/src/modules/pos/catalog/Picker.tsx) busca productos y [QuickEdit.tsx](frontend/src/modules/pos/catalog/QuickEdit.tsx) permite editarlos desde la venta.
-- **Carrito** · [Cart.tsx](frontend/src/modules/pos/cart/Cart.tsx) muestra los artículos. [Weight.tsx](frontend/src/modules/pos/cart/Weight.tsx) recibe el peso. Para ajustar el tamaño del carrito, abre [basket.css](frontend/src/styles/basket.css).
-- **Ventas simultáneas** · [SaleTabs.tsx](frontend/src/modules/pos/cart/SaleTabs.tsx) muestra las pestañas y [useSale.ts](frontend/src/modules/pos/cart/useSale.ts) gestiona el estado de la venta.
-- **Cobro y notas** · [Payment.tsx](frontend/src/modules/pos/checkout/Payment.tsx) contiene los medios de pago, el descuento y la nota opcional.
-- **Comprobantes** · [Receipt.tsx](frontend/src/modules/pos/receipts/Receipt.tsx) contiene el historial y la anulación. [Preview.tsx](frontend/src/modules/pos/receipts/Preview.tsx) y [tickets.css](frontend/src/styles/tickets.css) definen la vista previa y el formato de impresión.
+## Cambios de acceso e inventario · 24/12/2026
 
-## Carpetas del proyecto
+Acceso directo, administración temporal y formularios de edición y ajuste sobre el listado. Se retiró el acceso directo de registro de prueba. Sin cambios de esquema.
 
-| Carpeta | Contenido |
-|---|---|
-| [frontend/src/app](frontend/src/app/) | Menú, sesión y distribución de pantallas por rol |
-| [frontend/src/modules](frontend/src/modules/) | Pantallas agrupadas por función |
-| [frontend/src/shared](frontend/src/shared/) | Conexión con la API, controles reutilizables, moneda y unidades |
-| [frontend/src/styles](frontend/src/styles/) | Estilos por sección y adaptación a pantallas pequeñas |
-| [backend/routes](backend/routes/) | Solicitudes HTTP que recibe el servidor. Las rutas se registran en [main.py](backend/main.py) |
-| [backend/commerce](backend/commerce/) | Reglas comerciales, validaciones y [modelos de datos](backend/commerce/models.py) |
-| [backend/migrations](backend/migrations/) | Cambios de estructura de la base de datos con Alembic |
-| [scripts/windows](scripts/windows/) | Implementación de los comandos de la raíz |
-| [tests](tests/) | Pruebas de API, integración y navegador |
-| [docs](docs/) | Manuales y decisiones técnicas |
-| [poc](poc/) | Experimentos de compatibilidad con equipos antiguos |
+## Cambios de la revisión 008
 
-### Archivos locales y privados
+Proveedores está activo por defecto para administradores. Se puede ocultar en Configuración sin borrar información. El resumen muestra entregas y pagos de hoy, atrasos y próximas fechas. Solo el nombre es obligatorio para crear la ficha. Los avisos del POS se activan aparte.
 
-La conexión a SQLite se configura en [backend/db.py](backend/db.py). Cada perfil guarda su información en `data/<perfil>/pos.sqlite`. Por ejemplo, la caja principal usa `data/principal/pos.sqlite`. Las copias se guardan en `backups/` mediante [backend/backup.py](backend/backup.py).
-
-**Mantén fuera de GitHub las bases de datos, los respaldos y los secretos.** El archivo [.gitignore](.gitignore) excluye esas carpetas y archivos, además de las herramientas y dependencias locales. Edita el código en `frontend/src/`. La compilación vuelve a generar `frontend/dist/`.
-
-## Documentación
-
-[Guía de uso](docs/USO.md) · [Mapa detallado del código](docs/MODULOS.md) · [Arquitectura y compatibilidad](docs/ARCHITECTURE.md) · [Plan de desarrollo](docs/ROADMAP.md) · [Registro de cambios](docs/CHANGELOG.md)
+Entrega y pago se programan de forma independiente. Al resolver una entrega o completar un pago recurrente se programa el siguiente según el intervalo en días. Cancelar detiene la repetición. Recibir con inventario registra las cantidades reales. Los abonos solo afectan al efectivo cuando eliges descontarlos de caja. Se anotan como retiros para evitar duplicar gastos. Inventario admite recepciones manuales sin ficha previa.
 
 ## Usar esta carpeta
 
@@ -74,7 +59,7 @@ Selecciona un perfil desde CMD antes de arrancar. Detén la instancia anterior p
 
 ## Instalación limpia para desarrollo
 
-Referencia probada en Windows x64 compilación 26200 con Python 3.13.5, Node 22.22.0, npm, MinGit 2.53 y Brave. Usa revisiones de seguridad mantenidas y repite las pruebas antes de distribuir. Consulta [la arquitectura](docs/ARCHITECTURE.md) para sistemas antiguos.
+Referencia probada en Windows x64 compilación 26200 con Python 3.13.5, Node 22.22.0, npm, MinGit 2.53 y Brave. Usa revisiones de seguridad mantenidas y repite las pruebas antes de distribuir. No se ha verificado compatibilidad con Windows antiguos.
 
 Instala Python 3.13 x64, Node 22 x64 (22.12 o posterior), Git y un navegador moderno. Desde CMD en la raíz, con internet únicamente para obtener paquetes, ejecuta
 
@@ -88,7 +73,7 @@ En esta copia env.cmd incorpora las herramientas portátiles de .tools y el ento
 
 ## Respaldo y recuperación
 
-Detén el servicio. En CMD selecciona el perfil que quieres copiar. Guarda el archivo resultante en un medio protegido y separado. Los archivos contienen información privada y hashes sin cifrado de disco incorporado. Restaura solo copias propias de confianza de las revisiones 001, 002, 003 y 004.
+Detén el servicio. En CMD selecciona el perfil que quieres copiar. Guarda el archivo resultante en un medio protegido y separado. Los archivos contienen información privada y hashes sin cifrado de disco incorporado. Restaura solo copias propias de confianza de las revisiones 001 a 008.
 
     call env.cmd
     set POS_PROFILE=principal
@@ -111,7 +96,4 @@ Con ambos servidores detenidos, desde CMD ejecuta
     python tests\integration\recovery.py
     python -m alembic check
 
-check.py usa Brave desde Program Files. Define POS_BROWSER con la ruta a otro Chromium si procede. Las pruebas crean perfiles aleatorios test- y start- en data, ignorados por Git. startup.py cierra los procesos que inicia. Para reproducir la sonda x86 en el equipo moderno ejecuta
-
-    %windir%\Microsoft.NET\Framework\v4.0.30319\csc.exe /platform:x86 /out:poc\probe.exe poc\Probe.cs
-    poc\probe.exe
+check.py usa Brave desde Program Files. Define POS_BROWSER con la ruta a otro Chromium si procede. Las pruebas crean perfiles aleatorios test- y start- en data, ignorados por Git. startup.py cierra los procesos que inicia.

@@ -5,14 +5,17 @@ from fastapi import HTTPException, Request
 
 hasher = PasswordHasher()
 lock = Lock()
-sessions: dict[str,tuple[float,int]] = {}
+sessions: dict[str,tuple[float,int,str]] = {}
 failures: list[float] = []
 
 def identity(request: Request, db):
-    from .db import User
-    expires, uid = sessions.get(request.cookies.get("pos", ""), (0,0))
-    user = db.get(User,uid) if expires > monotonic() else None
-    return user if user and user.active else None
+    from .db import User, Store
+    expires, uid, tab = sessions.get(request.cookies.get("pos", ""), (0,0,""))
+    user = db.get(User,uid) if expires > monotonic() and tab == request.headers.get("x-markety-tab","") else None
+    if user and user.active:
+        return user
+    if db.get(Store,1):
+        return User(username="Caja local", role="employee", active=True)
 
 
 def authorize(request: Request, db, *, admin=True, module=None):

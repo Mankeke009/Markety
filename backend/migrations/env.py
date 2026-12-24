@@ -1,6 +1,6 @@
 from alembic import context
 from backend.db import engine, Base
-from backend.commerce import models
+from backend.commerce import modelos
 
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata, render_as_batch=True)

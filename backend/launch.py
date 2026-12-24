@@ -20,7 +20,9 @@ def open_when_ready(server: uvicorn.Server, url: str) -> None:
 
 
 if __name__ == "__main__":
-    registration = sys.argv[1:] == ["--registro"]
+    registration = sys.argv[1:] == ["--registro"] and os.getenv("POS_NO_BROWSER") == "1"
+    if sys.argv[1:] and not registration:
+        raise SystemExit("Opción no disponible.")
     # Otra dirección de loopback separa las cookies de la caja en uso.
     host, port = ("127.0.0.2", 8766) if registration else ("127.0.0.1", 8765)
     url = f"http://{host}:{port}"

@@ -34,11 +34,14 @@ with httpx.Client(base_url=url,trust_env=False,headers={"X-POS":"local"}) as cli
                     page.get_by_role("heading",name="Registra tu negocio").wait_for(timeout=5000)
                     page.get_by_label("Nombre comercial").fill("Registro temporal")
                     page.get_by_role("button",name="Continuar").click()
-                    page.get_by_role("heading",name="Crea tu administrador").wait_for(timeout=5000)
+                    page.get_by_role("heading",name="Contraseña de administración").wait_for(timeout=5000)
                     browser.close()
-                data={"business":{"name":"Registro temporal"},"username":"test","password":"temporal-de-prueba"}
+                data={"business":{"name":"Registro temporal"},"username":"test","password":"0426"}
+                assert client.post("/api/setup",json={**data,"password":"123"}).status_code==422
                 assert client.post("/api/setup",json=data).status_code==200
-                assert client.get("/api/state").json()=={"setup":False}
+                assert client.get("/api/state").json()["role"]=="employee"
+                assert client.post("/api/login",json={"password":data["password"]}).status_code==200
+                assert client.get("/api/state").json()["role"]=="admin"
         finally:
             proc.terminate()
             proc.wait()

@@ -69,42 +69,71 @@ with httpx.Client(base_url=url,trust_env=False,headers={"X-POS":"local"}) as c:
             click("Continuar")
             page.get_by_text("El servidor necesita actualizarse.",exact=False).wait_for()
             click("Continuar")
-            def fill():
-                label("Usuario",exact=True).fill(user["username"])
-                page.locator('[name=password]').fill(user["password"])
-            page.locator('[name=username]').fill("a b")
+            def desbloquear():
+                click("Modo administrador")
+                page.locator('dialog [name=password]').fill(user["password"])
+                click("Desbloquear")
+                page.get_by_role("link",name="Configuración").wait_for()
+
             page.locator('[name=password]').fill("corta")
             label("Repite").press("Enter")
-            for key in ("username","password","repeat"):
+            for key in ("password","repeat"):
                 invalid(key)
-            fill()
+            page.locator('[name=password]').fill(user["password"])
             label("Repite").fill(user["password"])
-            click("Crear cuenta")
+            click("Guardar y comenzar")
+            desbloquear()
             label("Dinero inicial").fill("30000")
             click("Empezar el día")
             page.get_by_role("heading",name="Carrito").wait_for()
             assert page.evaluate("document.documentElement.scrollWidth<=1024")
             click("Alternar menú")
+            assert page.locator("aside").bounding_box()["width"]==76
+            click("Alternar menú")
+            assert not page.locator("aside").is_visible()
+            click("Alternar menú")
+            assert page.locator("aside").bounding_box()["width"]>100
+            click("Alternar menú")
             page.get_by_role("link",name="Inventario").click()
             page.get_by_text("Nuevo producto").wait_for()
             label("Código de barras").fill("00123")
             label("Nombre del producto").fill("Pan")
+            label("Tipo de producto").fill("Panadería")
             label("Precio de venta").fill("1200")
             label("Precio de compra").fill("700")
             label("Stock inicial").fill("5")
             click("Agregar producto")
             page.get_by_text("5 uds.",exact=True).wait_for()
+            click("Editar")
+            page.locator("dialog [name=category]").fill("Granel")
+            page.locator("dialog [name=unit]").select_option("kg")
+            page.locator("dialog [name=new_stock]").fill("1.25")
+            click("Guardar cambios")
+            page.get_by_text("1,250 kg",exact=True).first.wait_for()
+            click("Editar")
+            assert page.locator("dialog [name=category]").input_value()=="Granel"
+            page.locator("dialog [name=category]").fill("Panadería")
+            page.locator("dialog [name=unit]").select_option("unit")
+            page.locator("dialog [name=new_stock]").fill("5")
+            click("Guardar cambios")
+            page.locator("dialog[open]").wait_for(state="hidden")
+            click("Ajustar")
+            page.get_by_role("heading",name="Ajustar stock").wait_for()
+            for delta,stock in [("1","6 uds."),("-1","5 uds.")]:
+                if delta=="-1":
+                    click("Ajustar")
+                page.locator("[name=delta]").fill(delta)
+                page.locator("[name=reason]").fill("Control de prueba")
+                click("Guardar cambios")
+                page.get_by_text(stock,exact=True).wait_for()
             page.get_by_role("link",name="Usuarios").click()
             label("Usuario",exact=True).fill("cajero1")
             page.locator('[name=password]').fill(user["password"])
             label("Repite").fill(user["password"])
             click("Crear empleado")
             page.get_by_text("Cuenta de empleado creada.").wait_for()
-            click("Cerrar sesión")
-            page.get_by_role("heading",name="Iniciar sesión").wait_for()
-            fill()
-            label("Usuario",exact=True).fill("cajero1")
-            click("Ingresar")
+            click("Bloquear administración")
+            page.get_by_role("button",name="Modo administrador").wait_for()
             page.get_by_role("heading",name="Carrito").wait_for()
             assert page.get_by_role("link",name="Configuración").count()==0
             assert page.evaluate("document.documentElement.scrollWidth<=1024")
@@ -156,9 +185,8 @@ with httpx.Client(base_url=url,trust_env=False,headers={"X-POS":"local"}) as c:
             page.get_by_role("link",name="Inventario").click()
             page.get_by_text("3 uds.",exact=True).wait_for()
             assert page.get_by_role("button",name="Editar").count()==0
-            click("Cerrar sesión")
-            fill()
-            click("Ingresar")
+            desbloquear()
+
             page.get_by_role("link",name="Punto de venta").click()
             page.once("dialog",lambda dialog:dialog.accept())
             click("Reabrir caja")
@@ -174,35 +202,61 @@ with httpx.Client(base_url=url,trust_env=False,headers={"X-POS":"local"}) as c:
             label("Nombre comercial").fill("Mercado Dos")
             label("Tema oscuro").check()
             label("Color principal").fill("#803377")
+            assert page.locator("aside").evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(128, 51, 119)"
+            label("Color de barra lateral").fill("#123456")
             from PIL import Image
             from io import BytesIO
             buf=BytesIO()
-            Image.new("RGB",(128,128),"red").save(buf,format="PNG")
+            Image.new("RGB",(2048,1400),"red").save(buf,format="PNG")
+            def cargar(size):
+                page.locator("input[type=file]").set_input_files({"name":"logo.png","mimeType":"image/png","buffer":buf.getvalue().ljust(size,b" ")})
+            cargar(1024*1024+1)
+            invalid("logo")
+            cargar(1024*1024)
+            page.locator("dialog canvas").press("ArrowLeft")
+            page.locator("dialog input[type=range]").press("ArrowRight")
+            click("Aplicar recorte")
             page.locator("input[type=file]").set_input_files({"name":"test.png","mimeType":"image/png","buffer":buf.getvalue()})
+            page.locator("dialog canvas").press("Escape")
             click("Guardar cambios")
             page.get_by_text("Configuración guardada.").wait_for()
             page.reload()
             page.locator(".dark aside img").wait_for()
+            desbloquear()
             assert label("Nombre comercial").input_value()=="Mercado Dos"
             assert label("Color principal").input_value()=="#803377"
-            click("Cerrar sesión")
-            fill()
-            page.locator('[name=username]').fill("otro")
-            click("Ingresar")
-            invalid("username")
-            fill()
-            page.locator('[name=password]').fill("otra-clave-incorrecta")
-            click("Ingresar")
+            assert page.locator("aside").evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(18, 52, 86)"
+            click("Bloquear administración")
+            click("Modo administrador")
+            page.locator('dialog [name=password]').fill("otra-clave-incorrecta")
+            click("Desbloquear")
             invalid("password")
-            fill()
-            click("Ingresar")
+            page.locator('dialog [name=password]').fill(user["password"])
+            click("Desbloquear")
+            page.get_by_role("link",name="Configuración").wait_for()
+
             page.get_by_role("heading",name="Carrito").wait_for()
             assert not errors,errors
             page.get_by_role("link",name="Clientes y fiados").click()
+            click("Nuevo cliente")
+            page.keyboard.press("Escape")
+            assert not page.locator(".client-dialog").is_visible()
+            click("Nuevo cliente")
             label("Nombre y apellido").fill("Prueba de interfaz")
+            label("Teléfono").fill("+56 9 1234 5678")
             label("Límite de crédito").fill("5000")
             click("Guardar cliente")
-            page.get_by_text("Datos guardados.").wait_for()
+            page.get_by_text("Cliente registrado.").wait_for()
+            label("Buscar cliente").fill("912345678")
+            page.get_by_role("button",name="Ver ficha de Prueba de interfaz").press("Enter")
+            page.get_by_text("Sin movimientos registrados.").wait_for()
+            click("Cerrar ficha")
+            assert page.locator(".client-scroll").evaluate("el=>el.scrollWidth<=el.clientWidth")
+            if os.getenv("POS_CAPTURE"):
+                page.screenshot(path=".tools/client-list.png")
+                click("Nuevo cliente")
+                page.screenshot(path=".tools/client-form.png")
+                click("Cancelar")
             page.get_by_role("link",name="Punto de venta").click()
             label("Buscar producto").fill("00123")
             page.locator(".catalog").get_by_text("Pan",exact=False).first.wait_for()
@@ -245,11 +299,22 @@ with httpx.Client(base_url=url,trust_env=False,headers={"X-POS":"local"}) as c:
             page.get_by_text("0 ventas",exact=True).wait_for()
             from tests.e2e.weighted import verify_weight
             verify_weight(page)
+            from tests.e2e.supply import verify_supply
+            verify_supply(page)
+            from tests.e2e.proveedores import verificar
+            verificar(page)
             assert not errors,errors
             browser.close()
             print("Alta, panel, navegación, personalización, persistencia y reingreso OK")
         from tests.api.commerce import verify
         verify(c,user)
+        assert c.post("/api/login",json=user).status_code==200
+        new_key="0427"
+        assert c.post("/api/admin/password",json={"password":new_key,"current":user["password"]}).status_code==200
+        assert c.get("/api/state").json()["role"]=="employee"
+        assert c.post("/api/login",json=user).status_code==401
+        user["password"]=new_key
+        assert c.post("/api/login",json={"password":new_key}).status_code==200
         assert c.post("/api/setup",json={**user,"business":{"name":"Otro"}}).status_code==409
         for i in range(5):
             assert c.post("/api/login",json={**user,"password":"clave-incorrecta"}).status_code==401

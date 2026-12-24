@@ -20,6 +20,9 @@ class Business(BaseModel):
     tax: int = Field(default=19, ge=0, le=100, strict=True)
     color: str = Field(default="#086859", pattern="^#[a-fA-F0-9]{6}$")
     accent: str = Field(default="#e89b51", pattern="^#[a-fA-F0-9]{6}$")
+    sidebar: str = Field(default="", pattern="^(#[a-fA-F0-9]{6})?$")
+    sidebar_text: str = Field(default="", pattern="^(#[a-fA-F0-9]{6})?$")
+    avisos: bool = False
     dark: bool = False
     modules: list[Module] = Field(default_factory=list, max_length=6)
     logo: str = Field(default="", max_length=300000)
@@ -68,5 +71,25 @@ class Credentials(BaseModel):
         return value
 
 
-class Setup(Credentials):
+class AdminCredentials(Credentials):
+    password: str = Field(min_length=4, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def meaningful(cls, value: str) -> str:
+        if len(value.strip()) < 12 and not (value.isascii() and value.isdecimal()):
+            raise ValueError("Usa un PIN numérico o una contraseña larga.")
+        return value
+
+
+class Setup(AdminCredentials):
     business: Business
+
+
+class Login(AdminCredentials):
+    username: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_.-]{3,32}$")
+
+
+class PasswordChange(AdminCredentials):
+    username: str = "admin"
+    current: str = Field(min_length=1, max_length=128)

@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+@import './base.css';
+@import './navegacion.css';
+@import './formularios.css';
+@import './adaptacion.css';
+@import './comercio.css';
+
+@import '../modulos/caja/caja.css';
+@import '../modulos/pos/carrito/carrito.css';
+@import '../modulos/informes/graficos.css';
+
+@import '../modulos/pos/comprobantes/impresion.css';
+@import '../modulos/inventario/inventario.css';
+@import '../modulos/informes/informes.css';
+@import '../modulos/clientes/clientes.css';
+@import '../modulos/proveedores/proveedores.css';

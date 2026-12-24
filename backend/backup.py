@@ -12,11 +12,26 @@ def copy(source: Path, destination: Path) -> None:
         if src.execute("PRAGMA integrity_check").fetchall()!=[("ok",)]:
             raise ValueError("La copia contiene errores")
         revision = src.execute("SELECT version_num FROM alembic_version").fetchall()
-        if revision not in ([("001",)], [("002",)], [("003",)], [("004",)]):
+        if len(revision) != 1 or revision[0][0] not in ("001","002","003","004","005","006","007","008","009"):
             raise ValueError("Versión incompatible")
-        if revision == [("004",)]:
+        version = int(revision[0][0])
+        if version >= 9:
+            src.execute("SELECT untracked FROM products LIMIT 1")
+            src.execute("SELECT unit FROM movements LIMIT 1")
+        if version >= 8:
+            src.execute("SELECT id,nombre,contacto FROM proveedores LIMIT 1")
+            src.execute("SELECT proveedor,tipo,fecha,datos,saldo,estado,version FROM agenda_proveedores LIMIT 1")
+        if version >= 7:
+            src.execute("SELECT stock_min,stock_max FROM business LIMIT 1")
+        if version >= 6:
+            src.execute("SELECT maximum FROM products LIMIT 1")
+            src.execute("SELECT token,actor,created,data FROM stock_records LIMIT 1")
+            src.execute("SELECT product_id,expires,remaining FROM dated_stock LIMIT 1")
+        if version >= 5:
+            src.execute("SELECT category FROM products LIMIT 1")
+        if version >= 4:
             src.execute("SELECT unit FROM products LIMIT 1")
-        if revision in ([("003",)], [("004",)]):
+        if version >= 3:
             src.execute("SELECT opening,active FROM shifts LIMIT 1")
             src.execute("SELECT shift_id,data FROM cash_events LIMIT 1")
             src.execute("SELECT balance FROM customers LIMIT 1")

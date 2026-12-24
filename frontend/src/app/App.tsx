@@ -1,18 +1,23 @@
 import type { CSSProperties } from 'react'
-import { ink } from '../modules/business/model'
-import { Access } from '../modules/auth/Access'
-import { Workspace } from './Workspace'
-import { useSession } from './useSession'
+import { colorTexto } from '../modulos/configuracion/modelo'
+import { Acceso } from '../modulos/acceso/Acceso'
+import { EspacioTrabajo } from './EspacioTrabajo'
+import { useSesion } from './usarSesion'
 
 export function App() {
-  const session = useSession()
+  const session = useSesion()
   const { state, draft, route, message, retry } = session
   const b = state?.business
   const active = route === 'configuracion' || !b ? draft : b
   const style = {
     '--brand': active.color,
+    '--sidebar': active.sidebar || active.color,
+    '--sidebar-text': colorTexto(
+      active.sidebar || active.color,
+      active.sidebar_text,
+    ),
     '--accent': active.accent,
-    '--ink': ink(active.color),
+    '--ink': colorTexto(active.color),
   } as CSSProperties
 
   return (
@@ -23,9 +28,9 @@ export function App() {
           {message && <button onClick={retry}>Reintentar</button>}
         </main>
       ) : b ? (
-        <Workspace session={session} business={b} />
+        <EspacioTrabajo session={session} business={b} />
       ) : (
-        <Access session={session} />
+        <Acceso session={session} />
       )}
     </div>
   )

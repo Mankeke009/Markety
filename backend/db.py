@@ -23,6 +23,8 @@ class Store(Base):
     __tablename__ = "business"
     id: Mapped[int] = mapped_column(primary_key=True)
     settings: Mapped[dict] = mapped_column(JSON)
+    stock_min: Mapped[int] = mapped_column(server_default="3")
+    stock_max: Mapped[int] = mapped_column(server_default="20")
 
 
 class User(Base):
