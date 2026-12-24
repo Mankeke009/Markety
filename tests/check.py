@@ -82,7 +82,11 @@ with httpx.Client(base_url=url,trust_env=False,headers={"X-POS":"local"}) as c:
             page.locator('[name=password]').fill(user["password"])
             label("Repite").fill(user["password"])
             click("Guardar y comenzar")
+            page.clock.install()
             desbloquear()
+            page.clock.fast_forward(3600000)
+            page.get_by_role("button",name="Bloquear administración").wait_for()
+            assert next(cookie for cookie in page.context.cookies() if cookie["name"]=="pos")["expires"]==-1
             label("Dinero inicial").fill("30000")
             click("Empezar el día")
             page.get_by_role("heading",name="Carrito").wait_for()

@@ -104,11 +104,6 @@ export function useSesion() {
       next(1)
     })
   }
-  useEffect(() => {
-    if (state?.role !== 'admin') return
-    const timer = window.setTimeout(logout, 895000)
-    return () => window.clearTimeout(timer)
-  }, [state?.role])
   return {
     unlock: async (password: string) => {
       await api('login', { password })

@@ -67,8 +67,10 @@ def login(data: Login, request: Request, response: Response):
         failures.clear()
         sessions.clear()
         token = token_urlsafe(32)
-        sessions[token] = (now+900,user.id,request.headers.get("x-markety-tab",""))
-        response.set_cookie("pos",token,httponly=True,samesite="strict",max_age=900)
+        duration = None if user.role == "admin" else 900
+        expires = None if duration is None else now + duration
+        sessions[token] = (expires,user.id,request.headers.get("x-markety-tab",""))
+        response.set_cookie("pos",token,httponly=True,samesite="strict",max_age=duration)
     return {"ok":True}
 
 

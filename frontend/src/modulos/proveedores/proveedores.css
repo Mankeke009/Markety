@@ -46,3 +46,11 @@
     grid-column: 1/-1;
   }
 }
+
+.fila-agenda.consulta {
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
+}
+.fila-agenda.consulta > :last-child {
+  grid-column: 2;
+}

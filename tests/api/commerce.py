@@ -24,6 +24,9 @@ def verify(c,user):
     post("products",{**item,"stock":1},403)
     assert c.get("/api/supply").status_code==403
     assert c.get("/api/proveedores").status_code==403
+    entregas=c.get("/api/proveedores/entregas").json()["entregas"]
+    assert len(entregas)==1 and entregas[0]["detalle"]=="12 bolsas de pan"
+    assert set(entregas[0])=={"id","fecha","hora","detalle","proveedor"}
     post("stock-limits",dict(minimum=2,maximum=10),403)
     post("products/1",item,403)
     post("products/1/stock",{"delta":1,"reason":"Prueba"},403)

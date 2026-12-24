@@ -36,6 +36,7 @@ def verificar(c, post):
     oculto={**negocio,"modules":[m for m in negocio["modules"] if m!="proveedores"]}
     assert c.put("/api/business",json=oculto).status_code==200
     assert c.get("/api/proveedores").status_code==403
+    assert c.get("/api/proveedores/entregas").status_code==403
     assert stock()==original+2
     assert c.put("/api/business",json=negocio).status_code==200
     assert any(p["id"]==uid for p in agenda()["proveedores"])

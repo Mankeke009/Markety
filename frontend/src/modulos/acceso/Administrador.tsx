@@ -51,7 +51,7 @@ export function ModoAdministrador({ session }: Props) {
           <h2>Modo administrador</h2>
           <form className="grid gap-3" onSubmit={unlock}>
             <small>
-              El acceso dura 15 minutos. Usa «Bloquear administración» al
+              El acceso no vence por tiempo. Usa «Bloquear administración» al
               terminar.
             </small>
             <label>

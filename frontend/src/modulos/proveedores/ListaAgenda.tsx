@@ -1,5 +1,55 @@
+import type { ReactNode } from 'react'
 import { pesos, fechaChile } from '../../compartido/comercio'
 import { fecha, type Panel, type Tarea } from './modelo'
+export type EntregaCaja = Pick<Tarea, 'id' | 'fecha' | 'hora' | 'detalle'> & {
+  proveedor: string
+}
+
+export function FilaAgenda({
+  t,
+  nombre,
+  hoy,
+  children,
+}: {
+  t: Tarea | EntregaCaja
+  nombre: string | undefined
+  hoy: string
+  children?: ReactNode
+}) {
+  const gestion = 'tipo' in t
+  const estado = gestion ? t.estado : 'Pendiente'
+  return (
+    <div className={children ? 'fila-agenda' : 'fila-agenda consulta'}>
+      <div>
+        <b>{nombre}</b>
+        <small>
+          {gestion ? t.tipo : 'Entrega'} #{t.id} · {fecha(t.fecha)} {t.hora}{' '}
+          {gestion && t.intervalo > 0 && ' · Cada ' + t.intervalo + ' días'}
+        </small>
+        <p>{t.detalle}</p>
+      </div>
+      <div>
+        {gestion && (
+          <b>
+            {t.tipo === 'Pago'
+              ? pesos(t.saldo)
+              : t.monto
+                ? pesos(t.monto)
+                : '—'}
+          </b>
+        )}
+        <small>
+          {estado === 'Pendiente' && t.fecha < hoy ? 'Atrasado' : estado}
+          {gestion && t.tipo === 'Pago' && t.saldo !== t.monto
+            ? ' de ' + pesos(t.monto)
+            : ''}
+        </small>
+      </div>
+      {children}
+    </div>
+  )
+}
+
 export function ListaAgenda({
   rows,
   nombres,
@@ -16,26 +66,7 @@ export function ListaAgenda({
   if (!rows.length)
     return <p className="py-3">Sin registros para esta vista.</p>
   return rows.map((t) => (
-    <div className="fila-agenda" key={t.id}>
-      <div>
-        <b>{nombres.get(t.proveedor)}</b>
-        <small>
-          {t.tipo} #{t.id} · {fecha(t.fecha)} {t.hora}{' '}
-          {t.intervalo > 0 && ' · Cada ' + t.intervalo + ' días'}
-        </small>
-        <p>{t.detalle}</p>
-      </div>
-      <div>
-        <b>
-          {t.tipo === 'Pago' ? pesos(t.saldo) : t.monto ? pesos(t.monto) : '—'}
-        </b>
-        <small>
-          {t.estado === 'Pendiente' && t.fecha < hoy ? 'Atrasado' : t.estado}
-          {t.tipo === 'Pago' && t.saldo !== t.monto
-            ? ' de ' + pesos(t.monto)
-            : ''}
-        </small>
-      </div>
+    <FilaAgenda key={t.id} t={t} nombre={nombres.get(t.proveedor)} hoy={hoy}>
       {historial ? (
         <details>
           <summary>Ver actividad</summary>
@@ -69,6 +100,6 @@ export function ListaAgenda({
           </button>
         </div>
       )}
-    </div>
+    </FilaAgenda>
   ))
 }

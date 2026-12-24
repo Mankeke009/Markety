@@ -9,6 +9,24 @@ from .transacciones import transaction
 router = APIRouter(prefix="/api/proveedores")
 
 
+@router.get("/entregas")
+def entregas(request: Request):
+    with transaction(request, "proveedores", admin=False) as (db, _):
+        consulta = (
+            select(Compromiso, Proveedor.nombre)
+            .join(Proveedor, Proveedor.id == Compromiso.proveedor)
+            .where(Compromiso.tipo == "Entrega", Compromiso.estado == "Pendiente")
+            .order_by(Compromiso.fecha, Compromiso.id)
+        )
+        filas = [
+            dict(id=t.id, proveedor=nombre, fecha=t.fecha,
+                 hora=t.datos.get("hora", ""), detalle=t.datos.get("detalle", ""))
+            for t, nombre in db.execute(consulta)
+        ]
+        filas.sort(key=lambda t: (t["fecha"], t["hora"] or "24:00"))
+        return dict(hoy=today().isoformat(), entregas=filas)
+
+
 @router.get("")
 def agenda(request: Request):
     with transaction(request,"proveedores") as (db,_):

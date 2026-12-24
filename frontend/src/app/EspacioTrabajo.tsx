@@ -5,6 +5,7 @@ import {
 import { useVenta } from '../modulos/pos/carrito/usarVenta'
 import { Proveedores } from '../modulos/proveedores/Proveedores'
 import { Aviso } from '../modulos/proveedores/Aviso'
+import { EntregasCaja } from '../modulos/proveedores/EntregasCaja'
 import { Usuarios } from '../modulos/usuarios/Usuarios'
 import { Inventario } from '../modulos/inventario/Inventario'
 import { AreaVentas } from '../modulos/pos/AreaVentas'
@@ -64,7 +65,7 @@ export function EspacioTrabajo({
     (k) =>
       (b.modules.includes(k) ||
         (k === 'caja' && b.modules.includes('ventas'))) &&
-      (admin || ['ventas', 'inventario', 'caja'].includes(k)),
+      (admin || ['ventas', 'inventario', 'caja', 'proveedores'].includes(k)),
   )
   const route =
     requested === 'inicio'
@@ -131,7 +132,8 @@ export function EspacioTrabajo({
         <main key={state.role}>
           <small>{state.date?.split('-').reverse().join('/')} · Chile</small>
           <h1>{title || 'Ruta no disponible'}</h1>
-          {current === 'ventas' &&
+          {admin &&
+            current === 'ventas' &&
             available.includes('proveedores') &&
             b.avisos && <Aviso key={shift?.id} />}
           {reg.error && (
@@ -167,6 +169,8 @@ export function EspacioTrabajo({
             <Caja admin={admin} reg={reg} pos />
           ) : current === 'inventario' ? (
             <Inventario admin={admin} />
+          ) : current === 'proveedores' && !admin ? (
+            <EntregasCaja />
           ) : current === 'proveedores' && admin ? (
             <Proveedores
               reg={reg}

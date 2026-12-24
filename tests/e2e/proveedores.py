@@ -40,3 +40,17 @@ def verificar(page):
     page.get_by_text("Registro guardado.").wait_for()
     clic("Historial")
     assert page.get_by_text("No llegó",exact=True).count()==2
+    clic("Resumen")
+    clic("Programar entrega")
+    campo("Mercadería esperada").fill("12 bolsas de pan")
+    clic("Guardar programación")
+    page.get_by_role("button",name="Gestionar entrega").first.wait_for()
+    clic("Bloquear administración")
+    page.get_by_role("button",name="Modo administrador").wait_for()
+    page.get_by_role("link",name="Proveedores",exact=True).click()
+    fila=page.locator(".fila-agenda").filter(has_text="12 bolsas de pan")
+    fila.get_by_text("Pendiente",exact=True).wait_for()
+    assert fila.locator("button,details").count()==0
+    assert not page.get_by_role("button",name="Programar pago").count()
+    assert not page.get_by_role("button",name="Gestionar entrega").count()
+    assert page.evaluate("document.documentElement.scrollWidth<=1024")

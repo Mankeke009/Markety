@@ -6,7 +6,13 @@ Desde PowerShell, ejecuta `.\iniciar.cmd` para tu negocio, `.\demo.cmd` para la 
 
 El registro se completa una sola vez por perfil. Guarda un PIN administrativo de 4 a 128 dígitos o una contraseña de 12 a 128 caracteres. Después se abre la caja directamente. Las operaciones sin identificación quedan a nombre de **Caja local**. Cualquier persona con acceso al equipo puede vender y operar la caja.
 
-Pulsa **Modo administrador** para editar productos, ajustar stock o entrar en Configuración. Pulsa **Bloquear administración** al terminar. El permiso vence a los 15 minutos y no se hereda al recargar ni abrir otra pestaña. En Configuración puedes cambiar la contraseña indicando la actual.
+Pulsa **Modo administrador** para editar productos, ajustar stock o entrar en Configuración. Pulsa **Bloquear administración** al terminar. El permiso no vence por tiempo. Al recargar, abrir otra pestaña o reiniciar el servidor, se vuelve al modo venta. En Configuración puedes cambiar la contraseña indicando la actual.
+
+## Proveedores en modo venta
+
+Caja y administración comparten la fila de [ListaAgenda.tsx](frontend/src/modulos/proveedores/ListaAgenda.tsx) y los estilos de [proveedores.css](frontend/src/modulos/proveedores/proveedores.css). Caja muestra solo el detalle y el estado de cada entrega.
+
+En Proveedores puedes consultar las entregas pendientes de hoy, atrasadas y próximas. Actualizar vuelve a consultar la agenda local. El administrador programa las entregas y gestiona pagos. El texto de Mercadería esperada es visible en caja. La vista de consulta está en [EntregasCaja.tsx](frontend/src/modulos/proveedores/EntregasCaja.tsx).
 
 ## Dónde cambiar cada pestaña
 
