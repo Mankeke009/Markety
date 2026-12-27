@@ -104,7 +104,7 @@ export function Buscador({
                   onClick={() => add(p)}
                 >
                   <span>
-                    {p.name}
+                    {p.name} {p.oferta && <small>· OFERTA</small>}
                     <br />
                     <small>
                       {p.code} · <IndicadorStock item={p} />

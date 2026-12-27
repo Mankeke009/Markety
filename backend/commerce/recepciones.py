@@ -1,3 +1,4 @@
+from .ofertas import revisar_cambio
 from datetime import date
 from typing import Literal
 from pydantic import Field
@@ -74,6 +75,7 @@ def record(db, data: Record, actor: str):
             if n:
                 move(db, item, n, "Recepción · " + data.supplier, actor)
                 if line.cost is not None:
+                    revisar_cambio(db,item,line.cost,item.price)
                     item.cost = line.cost
                 if line.expires:
                     db.add(DatedStock(product_id=item.id, expires=line.expires, remaining=n))

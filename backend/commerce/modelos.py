@@ -3,7 +3,16 @@ from sqlalchemy.orm import Mapped, mapped_column
 from ..db import Base
 
 
+class Oferta(Base):
+    __tablename__ = "ofertas"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    datos: Mapped[dict] = mapped_column(JSON)
+    autor: Mapped[str]
+    version: Mapped[int]
+
+
 class Product(Base):
+    pricing: Mapped[dict | None] = mapped_column(JSON)
     unit: Mapped[str] = mapped_column(server_default="unit")
     __tablename__ = "products"
     __table_args__ = (CheckConstraint("price > 0 AND stock >= 0"),)

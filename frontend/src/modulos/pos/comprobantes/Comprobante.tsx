@@ -20,11 +20,19 @@ export type Sale = {
   subtotal: number
   total: number
   change: number
-  order: { method: string; paid: number; discount: number; note?: string }
+  order: {
+    ahorro?: number
+    method: string
+    paid: number
+    discount: number
+    note?: string
+  }
   lines: {
     unit?: Unit
     id: number
     name: string
+    ofertas?: string[]
+    amount?: number
     quantity: number
     price: number
   }[]
@@ -84,9 +92,18 @@ export function Comprobante({
               {cantidadVisible(l.quantity, l.unit)} × {pesos(l.price)}
               {sufijoPrecio(l.unit)}
             </span>
-            <b>{pesos(importeLinea(l.price, l.quantity, l.unit))}</b>
+            <b>
+              {pesos(l.amount ?? importeLinea(l.price, l.quantity, l.unit))}
+            </b>
           </div>
         ))}
+        {!!s.order.ahorro && (
+          <p>
+            Ofertas ·{' '}
+            {[...new Set(s.lines.flatMap((l) => l.ofertas ?? []))].join(', ')} ·
+            Ahorro {pesos(s.order.ahorro)}
+          </p>
+        )}
         {!!s.order.discount && <p>Descuento {pesos(s.order.discount)}</p>}
         <strong>Total {pesos(s.total)}</strong>
         <p>

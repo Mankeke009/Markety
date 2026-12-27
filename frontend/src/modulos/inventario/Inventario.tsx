@@ -1,3 +1,4 @@
+import { Ofertas } from '../ofertas/Ofertas'
 import { CamposProducto, datosProducto } from './CamposProducto'
 import { filters, estadoStock, ComprasSugeridas } from './Existencias'
 import { Recepciones, HistorialInventario } from './Recepciones'
@@ -65,6 +66,7 @@ export function Inventario({
   const { items, error, refresh } = useLista<Product>('products')
   const [q, search] = useState('')
   const [filter, filterBy] = useState(0)
+  const [seleccion, seleccionar] = useState<Product>()
   const [tab, show] = useState('Productos')
   const day = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'America/Santiago',
@@ -154,23 +156,41 @@ export function Inventario({
 
   return (
     <div className="commerce">
-      {admin && (
-        <div className="stock-tabs">
-          {[
-            'Productos',
-            'Recepción',
-            'Mermas',
-            'Compras sugeridas',
-            'Historial',
-            'Límites de stock',
-          ].map((t) => (
-            <button key={t} aria-pressed={tab === t} onClick={() => show(t)}>
+      <div className="stock-tabs">
+        {[
+          'Productos',
+          'Ofertas',
+          'Recepción',
+          'Mermas',
+          'Compras sugeridas',
+          'Historial',
+          'Límites de stock',
+        ]
+          .filter((_, i) => admin || i < 2)
+          .map((t) => (
+            <button
+              key={t}
+              aria-pressed={tab === t}
+              onClick={() => {
+                seleccionar(undefined)
+                show(t)
+              }}
+            >
               {t}
             </button>
           ))}
-        </div>
-      )}
-      {tab === 'Límites de stock' ? (
+      </div>
+      {tab === 'Ofertas' ? (
+        <Ofertas
+          admin={admin}
+          productos={items}
+          inicial={seleccion}
+          actualizar={async () => {
+            const updated = await refresh()
+            if (updated) sale?.sync(updated)
+          }}
+        />
+      ) : tab === 'Límites de stock' ? (
         <Limites
           onSaved={async () => {
             const updated = await refresh()
@@ -280,6 +300,7 @@ export function Inventario({
                   <div className="row flex-wrap" key={p.id}>
                     <div className="grow">
                       <b>{p.name}</b>
+                      {p.oferta && <small> · OFERTA</small>}
                       <br />
                       <small>
                         {p.category || 'Sin categoría'} · {p.code} ·{' '}
@@ -321,6 +342,14 @@ export function Inventario({
                               : 'Agregar'}
                         </button>
                       )}
+                      <button
+                        onClick={() => {
+                          seleccionar(p)
+                          show('Ofertas')
+                        }}
+                      >
+                        Oferta
+                      </button>
                       {admin && (
                         <>
                           <button onClick={() => open(p)}>Editar</button>

@@ -25,10 +25,11 @@ export function PuntoVenta({
   const [receipt, show] = useState<Sale>()
   const [history, list] = useState(false)
   const [editor, edit] = useState<{ item?: Product; code: string }>()
-  const subtotal = sale.cart.reduce(
-    (sum, l) => sum + importeLinea(l.price, l.quantity, l.unit),
-    0,
-  )
+  const subtotal =
+    sale.cart.reduce(
+      (sum, l) => sum + importeLinea(l.price, l.quantity, l.unit),
+      0,
+    ) - (sale.oferta?.ahorro ?? 0)
   async function refreshStock() {
     const latest = await refresh()
     if (latest) sale.sync(latest)

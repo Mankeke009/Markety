@@ -58,7 +58,13 @@ export function Cobro({
   const splitTotal = Object.values(parts).reduce((s, n) => s + n, 0)
 
   async function sell() {
-    if (busy || !cart.length) return
+    if (
+      busy ||
+      !cart.length ||
+      !sale.oferta ||
+      (sale.oferta.ahorro && Number(discount))
+    )
+      return
     const order = {
       ...(note.trim() ? { note: note.trim() } : {}),
       method,
@@ -67,6 +73,7 @@ export function Cobro({
       parts: mixed
         ? Object.fromEntries(Object.entries(parts).filter(([, n]) => n > 0))
         : null,
+      ahorro: sale.oferta.ahorro,
       discount: Number(discount),
       paid,
       lines: cart.map(({ id, price, quantity, unit }) => ({
@@ -99,6 +106,20 @@ export function Cobro({
   return (
     <section className="payment">
       <h2>Cobro</h2>
+      {sale.fallo && (
+        <p role="alert">
+          {sale.fallo}
+          <button onClick={sale.reintentar}>Reintentar</button>
+        </p>
+      )}
+      {!!sale.oferta?.ahorro && (
+        <p className="notice">
+          Ahorro en ofertas {pesos(sale.oferta.ahorro)}
+          {Number(discount) > 0
+            ? ' · Quita el descuento manual para cobrar.'
+            : ''}
+        </p>
+      )}
       {cart.length > 0 && (
         <details className="sale-note">
           <summary>
@@ -244,6 +265,8 @@ export function Cobro({
           className="primary"
           disabled={
             busy ||
+            !sale.oferta ||
+            !!(sale.oferta.ahorro && Number(discount)) ||
             !cart.length ||
             cart.some(
               (l) =>

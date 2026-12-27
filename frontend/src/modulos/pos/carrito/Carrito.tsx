@@ -187,7 +187,19 @@ export function Carrito({
                 </button>
               </div>
             )}
-            <b>{pesos(importeLinea(l.price, l.quantity, l.unit))}</b>
+            <div>
+              <b>
+                {pesos(
+                  sale.oferta?.filas[l.id]?.importe ??
+                    importeLinea(l.price, l.quantity, l.unit),
+                )}
+              </b>
+              {sale.oferta?.filas[l.id]?.ofertas.map((n, i) => (
+                <small className="block" key={i}>
+                  Oferta · {n}
+                </small>
+              ))}
+            </div>
             <button
               aria-label={'Eliminar ' + l.name}
               onClick={() => change(l, -l.quantity)}

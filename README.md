@@ -2,6 +2,23 @@
 
 Desde PowerShell, ejecuta `.\iniciar.cmd` para tu negocio, `.\demo.cmd` para la demostración con datos ficticios. Inicio y demo comparten el puerto 8765. No cambies de perfil con ventas pendientes.
 
+## Caja, precios y ofertas · revisión 010
+
+Los formularios de utilidad y ofertas comparten la altura de los campos en [formularios.css](frontend/src/estilos/formularios.css). El botón «Usar sugerido» aplica el precio ideal al campo editable.
+
+La apertura y el cierre muestran un resumen antes de guardar. Escape o Cancelar conservan la jornada. Ejecuta el lanzador con el perfil correcto después de respaldar la base para aplicar la migración.
+
+En Configuración → Precios y utilidad, administración define el objetivo inicial (30 % sobre costo), el método y el redondeo hacia arriba. Para un costo de $1.000 y 30 %, el precio ideal es $1.300 sobre costo o $1.429 sobre venta. En Inventario se puede personalizar el objetivo y usar el sugerido o escribir el precio final. Cambiar el objetivo no reemplaza precios existentes.
+
+En Inventario → Ofertas, caja y administración pueden crear, editar y desactivar promociones. Sin costo registrado o con precio inferior al costo se requiere modo administrador. Para grupos se compara el precio promedio con cada costo. Si un nuevo costo o precio genera o aumenta una pérdida, primero desactiva la oferta y luego revísala en modo administrador. Las fechas son inclusivas según Santiago. Las promociones por cantidad admiten productos por unidad y pueden exigir referencias distintas. No se admiten dos grupos simultáneos con un producto común. Los artículos sobrantes reciben la mejor oferta individual vigente. No se combina descuento manual con ofertas aplicadas.
+
+| Función | Interfaz | Servidor |
+|---|---|---|
+| Precios | [Calculadora.tsx](frontend/src/modulos/precios/Calculadora.tsx) | [Objetivo](backend/domain.py) |
+| Promociones | [Ofertas.tsx](frontend/src/modulos/ofertas/Ofertas.tsx) | [Rutas](backend/routes/ofertas.py) y [cálculo](backend/commerce/ofertas.py) |
+
+El cobro vuelve a calcular los descuentos en la transacción. Los importes netos se distribuyen en pesos enteros entre las líneas, se guardan en el comprobante y se usan en informes por categoría. El costo histórico se mantiene para estimar la utilidad.
+
 ## Acceso local
 
 El registro se completa una sola vez por perfil. Guarda un PIN administrativo de 4 a 128 dígitos o una contraseña de 12 a 128 caracteres. Después se abre la caja directamente. Las operaciones sin identificación quedan a nombre de **Caja local**. Cualquier persona con acceso al equipo puede vender y operar la caja.

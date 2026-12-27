@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { api } from './api'
 
 export type Product = {
+  pricing?: import('../modulos/precios/Calculadora').Objetivo | null
+  oferta?: boolean
   unit: Unit
   id: number
   name: string

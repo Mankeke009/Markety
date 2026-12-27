@@ -93,3 +93,16 @@ class Login(AdminCredentials):
 class PasswordChange(AdminCredentials):
     username: str = "admin"
     current: str = Field(min_length=1, max_length=128)
+
+
+class Objetivo(BaseModel):
+    metodo: Literal["costo", "margen"] = "costo"
+    porcentaje: int = Field(default=30, strict=True, ge=0, le=999)
+    redondeo: Literal[1, 10, 50, 100] = 1
+
+    @field_validator("porcentaje")
+    @classmethod
+    def validar_margen(cls, value, info):
+        if info.data.get("metodo") == "margen" and value >= 100:
+            raise ValueError("El margen debe ser menor al 100 %.")
+        return value

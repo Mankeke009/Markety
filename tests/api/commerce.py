@@ -112,6 +112,8 @@ def verify(c,user):
     post(f"sales/{venta['id']}/void",{"reason":"Prueba de granel"})
     p=next(p for p in c.get("/api/products").json() if p["id"]==granel["id"])
     assert p["untracked"] and p["stock"]==0
+    from tests.api.ofertas import verificar as ofertas
+    ofertas(c,post,state()["id"],user)
     post("users/2/toggle",{})
     post("login",employee,401)
     post("login",user)

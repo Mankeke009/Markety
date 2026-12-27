@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 
 from .db import root
-from .routes import recepciones, proveedores
+from .routes import recepciones, proveedores, ofertas
 from .http import hosts, invalid, local, unavailable
 from .routes import acceso, configuracion, inventario, ventas, usuarios, caja, clientes, informes
 
@@ -13,6 +13,7 @@ app.middleware("http")(local)
 app.add_exception_handler(RequestValidationError, invalid)
 app.add_exception_handler(SQLAlchemyError, unavailable)
 app.include_router(acceso.router)
+app.include_router(ofertas.router)
 app.include_router(configuracion.router)
 app.include_router(inventario.router)
 app.include_router(recepciones.router)

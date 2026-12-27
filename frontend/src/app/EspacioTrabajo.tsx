@@ -1,3 +1,4 @@
+import { Precios } from '../modulos/precios/Calculadora'
 import {
   ModoAdministrador,
   CambiarClave,
@@ -185,6 +186,7 @@ export function EspacioTrabajo({
                 <Configuracion errors={errors} value={draft} set={set} />
                 <Guardar busy={busy} label="Guardar cambios" />
               </form>
+              <Precios />
               <CambiarClave session={session} />
             </section>
           ) : (

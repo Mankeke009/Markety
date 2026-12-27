@@ -43,3 +43,67 @@ input[aria-invalid='true']:not([type='checkbox']) {
 .dark .field-error[role='alert'] {
   color: #ffa5a5;
 }
+
+/* Alinear las filas mixtas de selectores, importes y fechas. */
+:is(.panel-ofertas, .campos-utilidad) label select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 6px 0 0;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+.opcion-precio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.panel-ofertas .grid-cols-2 > .opcion-precio {
+  align-self: end;
+  min-height: 44px;
+}
+.panel-utilidad {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.panel-utilidad .opcion-precio {
+  margin-bottom: 10px;
+}
+.panel-utilidad .campos-utilidad label select,
+.panel-utilidad input[type='number'] {
+  background-color: var(--panel);
+}
+.precio-ideal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.precio-ideal b {
+  display: block;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.precio-ideal button.primary {
+  padding: 10px 16px;
+  min-height: 42px;
+}
+@media (max-width: 600px) {
+  .panel-ofertas .grid-cols-2,
+  .campos-utilidad .grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

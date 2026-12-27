@@ -1,3 +1,4 @@
+import { Calculadora } from '../precios/Calculadora'
 import { useState } from 'react'
 import type { Product } from '../../compartido/comercio'
 import {
@@ -26,6 +27,13 @@ export function datosProducto(form: FormData, adjust: boolean, item?: Product) {
     category: String(form.get('category') ?? '')
       .trim()
       .replace(/\s+/g, ' '),
+    pricing: form.has('personal')
+      ? {
+          metodo: form.get('metodo'),
+          porcentaje: Number(form.get('porcentaje')),
+          redondeo: Number(form.get('redondeo')),
+        }
+      : null,
     price: Number(form.get('price')),
     cost: form.get('cost') === '' ? null : Number(form.get('cost')),
 
@@ -186,28 +194,7 @@ export function CamposProducto({
           0,750 kg son 750 g.
         </small>
       )}
-      <label>
-        Precio de venta {kg ? 'por kilo ' : ''}(CLP)
-        <input
-          name="price"
-          type="number"
-          required
-          min="1"
-          max={999999999}
-          defaultValue={item?.price}
-        />
-      </label>
-      <label>
-        Precio de compra {kg ? 'por kilo ' : ''}(opcional)
-        <input
-          name="cost"
-          type="number"
-          min="0"
-          max={999999999}
-          defaultValue={item?.cost ?? ''}
-        />
-      </label>
-
+      <Calculadora item={item} kg={kg} />
       {!item && (
         <label>
           Stock inicial{label}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import type { Register } from './modelo'
 import { pesos, fechaChile } from '../../compartido/comercio'
 import { Totales, Cierre, HistorialCaja, amount } from '../informes/Informes'
@@ -19,21 +19,66 @@ export function Caja({
   const [counted, count] = useState('')
   const [reserve, leave] = useState('')
   const [log, toggle] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [preview, show] = useState<{
+    title: string
+    rows: [string, string][]
+    warning: string
+    execute: () => void
+  }>()
   if (!s) return null
   function open(opening: number | null) {
-    if (
-      s?.id &&
-      !confirm(
-        'Al empezar otra jornada ya no podrás reabrir la anterior. ¿Continuar?',
-      )
-    )
-      return
-    void act('register/open', { opening, previous: s?.id }).then((ok) => {
-      if (ok) location.hash = 'ventas'
+    show({
+      title: 'Abrir caja',
+      rows: [
+        ['Fondo inicial', opening === null ? 'Sin monto' : pesos(opening)],
+      ],
+      warning: s?.id
+        ? 'Al comenzar otra jornada ya no podrás reabrir la anterior.'
+        : '',
+      execute: () => {
+        void act('register/open', { opening, previous: s?.id }).then((ok) => {
+          if (ok) location.hash = 'ventas'
+        })
+      },
     })
+    dialog.current?.showModal()
   }
   return (
     <fieldset disabled={busy} className="commerce register">
+      <dialog
+        ref={dialog}
+        aria-labelledby="confirmar-caja"
+        className="m-auto w-full max-w-md rounded-xl"
+      >
+        <section>
+          <h2 id="confirmar-caja">{preview?.title}</h2>
+          <small>
+            {new Date().toLocaleDateString('es-CL', {
+              timeZone: 'America/Santiago',
+            })}
+          </small>
+          {preview?.rows.map(([label, value]) => (
+            <div className="row" key={label}>
+              {label}
+              <b>{value}</b>
+            </div>
+          ))}
+          {preview?.warning && <p role="alert">{preview.warning}</p>}
+          <div className="flex gap-2 justify-end mt-4">
+            <button onClick={() => dialog.current?.close()}>Cancelar</button>
+            <button
+              className="primary"
+              onClick={() => {
+                dialog.current?.close()
+                preview?.execute()
+              }}
+            >
+              {preview?.title}
+            </button>
+          </div>
+        </section>
+      </dialog>
       {admin && !pos && (
         <button className="mb-3" onClick={() => toggle(!log)}>
           {log ? 'Volver a caja' : 'Ver historial de caja'}
@@ -233,21 +278,45 @@ export function Caja({
               onSubmit={(e) => {
                 e.preventDefault()
                 const f = new FormData(e.currentTarget)
-                if (
-                  confirm(
-                    pendingSales
-                      ? 'Hay ' +
-                          pendingSales +
-                          ' carritos sin cobrar. ¿Descartarlos y cerrar caja?'
-                      : '¿Confirmar cierre de caja?',
-                  )
+                const expected = s.report!.expected
+                const rows: [string, string][] = [
+                  ['Ventas', pesos(s.report!.total)],
+                ]
+                if (admin)
+                  rows.push([
+                    'Ganancia estimada',
+                    amount(s.report!.profit ?? null),
+                  ])
+                rows.push(
+                  ['Efectivo esperado', amount(expected)],
+                  ['Contado', pesos(Number(counted))],
+                  [
+                    'Diferencia',
+                    amount(
+                      expected == null ? null : Number(counted) - expected,
+                    ),
+                  ],
+                  [
+                    'Fondo para mañana',
+                    reserve ? pesos(Number(reserve)) : 'Sin monto',
+                  ],
                 )
-                  void act('register/close', {
-                    ...check,
-                    counted: Number(counted),
-                    reserve: reserve === '' ? null : Number(reserve),
-                    notes: f.get('notes'),
-                  })
+                show({
+                  title: 'Cerrar caja',
+                  rows,
+                  warning: pendingSales
+                    ? 'Se descartarán ' + pendingSales + ' carritos sin cobrar.'
+                    : '',
+                  execute: () => {
+                    void act('register/close', {
+                      ...check,
+                      counted: Number(counted),
+                      reserve: reserve === '' ? null : Number(reserve),
+                      notes: f.get('notes'),
+                    })
+                  },
+                })
+                dialog.current?.showModal()
               }}
             >
               <label>

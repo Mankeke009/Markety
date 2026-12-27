@@ -2,6 +2,9 @@ from fastapi import APIRouter, Request
 from sqlalchemy import select, func
 from ..commerce.contratos import NewItem, EditItem, Adjustment, StockLimits
 from ..commerce.modelos import Product, Movement, DatedStock
+from ..commerce.ofertas import vigentes, estado, revisar_cambio
+from ..commerce.caja import today
+from ..commerce.modelos import Oferta
 from ..commerce.comun import Conflict
 from ..commerce.inventario import cambiar_unidad, move, product, limits, save_limits, threshold
 from .transacciones import transaction
@@ -34,8 +37,9 @@ def products(request: Request, pos: bool = False):
                 DatedStock.product_id == Product.id, DatedStock.remaining > 0
             ).scalar_subquery().label("expires"))
         if user.role=="admin":
-            fields.append(Product.cost)
-        return [dict(row) for row in db.execute(select(*fields).order_by(Product.name)).mappings()]
+            fields.extend([Product.cost, Product.pricing])
+        ids = {uid for plan in vigentes(db) for uid in plan["productos"]}
+        return [dict(row,oferta=row["id"] in ids) for row in db.execute(select(*fields).order_by(Product.name)).mappings()]
 
 
 def unique(db, code, current=None):
@@ -64,7 +68,14 @@ def edit(uid: int, data: EditItem, request: Request):
     with transaction(request,"inventario",write=True) as (db,user):
         unique(db,data.code,uid)
         item = product(db,uid)
+        if data.unit and data.unit != item.unit:
+            for oferta in db.scalars(select(Oferta)):
+                if uid in oferta.datos["productos"] and estado(oferta.datos,today().isoformat()) in ("Activa","Programada"):
+                    raise Conflict("Desactiva las ofertas vigentes o programadas antes de cambiar la unidad.")
+        revisar_cambio(db,item,data.cost if "cost" in data.model_fields_set else item.cost,data.price)
         cambiar_unidad(db,item,data,user.username)
+        if "pricing" in data.model_fields_set:
+            item.pricing = data.pricing.model_dump() if data.pricing else None
         item.code,item.name,item.price = data.code,data.name,data.price
         for key in ("cost","category"):
             if key in data.model_fields_set:

@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { api } from '../../../compartido/api'
+type Cotizacion = {
+  ahorro: number
+  filas: Record<number, { importe: number; ofertas: string[] }>
+}
 import type { Product } from '../../../compartido/comercio'
 
 type Row = Product & { quantity: number }
@@ -6,6 +11,7 @@ function empty(id: number) {
   return {
     id,
     cart: [] as Row[],
+    oferta: undefined as Cotizacion | undefined,
     note: '',
     method: 'Efectivo',
     discount: '',
@@ -45,6 +51,30 @@ export function useVenta(shift: number | null) {
       old.map((d) => (d.id === active ? { ...d, ...update(d) } : d)),
     )
   }
+  const [fallo, avisar] = useState('')
+  const [intento, reintentar] = useState(0)
+  const carrito = current.cart
+  useEffect(() => {
+    let valido = true
+    avisar('')
+    if (!carrito.length || current.oferta) return
+    const lines = carrito.map(({ id, price, unit, quantity }) => ({
+      id,
+      price,
+      unit,
+      quantity,
+    }))
+    api<Cotizacion>('cotizar', { lines })
+      .then((oferta) => {
+        if (valido) patch((d) => (d.cart === carrito ? { oferta } : {}))
+      })
+      .catch((e) => {
+        if (valido) avisar(e.message)
+      })
+    return () => {
+      valido = false
+    }
+  }, [carrito, intento, current.oferta])
   function update(item: Product, delta: number) {
     const row = current.cart.find((l) => l.id === item.id)
     const quantity = (row?.quantity ?? 0) + delta
@@ -59,7 +89,7 @@ export function useVenta(shift: number | null) {
             .map((l) => (l.id === item.id ? { ...item, quantity } : l))
             .filter((l) => l.quantity > 0)
         : [...d.cart, { ...item, quantity }]
-      return cart.length ? { cart } : empty(active)
+      return cart.length ? { cart, oferta: undefined } : empty(active)
     })
     return ''
   }
@@ -68,6 +98,7 @@ export function useVenta(shift: number | null) {
     save((old) =>
       old.map((d) => ({
         ...d,
+        oferta: undefined,
         cart: d.cart.map((l) => ({ ...l, ...catalog.get(l.id) })),
       })),
     )
@@ -90,6 +121,8 @@ export function useVenta(shift: number | null) {
   }
   return {
     ...current,
+    fallo,
+    reintentar: () => reintentar((n) => n + 1),
     tabs,
     select,
     create,

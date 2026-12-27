@@ -17,7 +17,9 @@ export function PestanasVenta({ sale }: { sale: SaleDraft }) {
             tab.cart.reduce(
               (sum, l) => sum + importeLinea(l.price, l.quantity, l.unit),
               0,
-            ) - Number(tab.discount)
+            ) -
+            Number(tab.discount) -
+            (tab.oferta?.ahorro ?? 0)
           return (
             <button
               key={tab.id}
@@ -29,7 +31,9 @@ export function PestanasVenta({ sale }: { sale: SaleDraft }) {
               onClick={() => sale.select(tab.id)}
             >
               Venta {tab.id}{' '}
-              <small>{tab.cart.length ? pesos(total) : 'Vacía'}</small>
+              <small>
+                {tab.cart.length ? (tab.oferta ? pesos(total) : '…') : 'Vacía'}
+              </small>
             </button>
           )
         })}

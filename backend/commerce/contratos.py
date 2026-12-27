@@ -1,4 +1,5 @@
 from typing import Literal
+from ..domain import Objetivo
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -12,6 +13,7 @@ class StockLimits(Input):
 
 
 class Item(Input):
+    pricing: Objetivo | None = None
     category: str = Field(default="", max_length=50, pattern=r"^[^\x00-\x1f]*$")
     cost: int | None = Field(default=None,ge=0,le=999999999)
 
@@ -49,6 +51,7 @@ class Line(Input):
 
 
 class Order(Input):
+    ahorro: int = Field(default=0, ge=0, le=9999999999999999)
     note: str = Field(default="", max_length=500)
     token: str = Field(pattern=r"^[a-f0-9-]{36}$")
     lines: list[Line] = Field(min_length=1,max_length=100)

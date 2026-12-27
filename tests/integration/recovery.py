@@ -51,6 +51,8 @@ with TemporaryDirectory() as folder:
         assert db.execute("SELECT shift_id,cost FROM sales").fetchone()==(None,None)
         assert db.execute("SELECT category FROM products").fetchone()==(None,)
         assert db.execute("SELECT stock_min,stock_max FROM business").fetchone()==(3,20)
+        db.execute("""UPDATE business SET pricing='{"porcentaje":35}'""")
+        db.execute("""INSERT INTO ofertas VALUES(1,'{"nombre":"Prueba"}','admin',1)""")
         db.execute("UPDATE business SET stock_min=6, stock_max=40")
         db.execute("""INSERT INTO proveedores VALUES(1,'Almacén','{}')""")
         db.execute("""INSERT INTO agenda_proveedores VALUES(1,1,'Pago','2026-10-12','{}',1300,'Pendiente',1)""")
@@ -64,6 +66,8 @@ with TemporaryDirectory() as folder:
     copy(path,backup)
     copy(backup,restored)
     with sqlite3.connect(restored) as db:
+        assert db.execute("SELECT pricing FROM business").fetchone()==('{"porcentaje":35}',)
+        assert db.execute("SELECT datos FROM ofertas").fetchone()==('{"nombre":"Prueba"}',)
         assert db.execute("SELECT untracked FROM products").fetchone()==(0,)
         assert db.execute("SELECT unit FROM movements").fetchone()==("unit",)
         assert db.execute("SELECT code,stock,unit FROM products").fetchone()==("012",2,"unit")

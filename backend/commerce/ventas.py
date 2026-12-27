@@ -4,6 +4,7 @@ from ..db import Store, User
 from .contratos import Order
 from .modelos import Sale, DatedStock
 from .comun import Conflict, now
+from .ofertas import cotizar
 from .inventario import move, product
 from .caja import require_open, change_balance
 
@@ -42,6 +43,15 @@ def checkout(db: Session, order: Order, user: User) -> Sale:
         lines.append({**line.model_dump(), "code":item.code, "name":item.name,
                       "untracked":item.untracked, "category":item.category, "amount":amount})
         subtotal += amount
+    oferta = cotizar(db,order.lines)
+    if oferta["ahorro"] != order.ahorro:
+        raise Conflict("Las ofertas cambiaron. Revisa el nuevo total antes de cobrar.")
+    if order.ahorro and order.discount:
+        raise Conflict("No puedes acumular ofertas y descuento manual.")
+    for fila in lines:
+        detalle = oferta["filas"][fila["id"]]
+        fila.update(amount=detalle["importe"], ofertas=detalle["ofertas"])
+    subtotal -= order.ahorro
     total = subtotal - order.discount
     if total <= 0 or total > 999999999999:
         raise Conflict("Revisa el descuento y el total a pagar.")

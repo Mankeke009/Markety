@@ -12,9 +12,13 @@ def copy(source: Path, destination: Path) -> None:
         if src.execute("PRAGMA integrity_check").fetchall()!=[("ok",)]:
             raise ValueError("La copia contiene errores")
         revision = src.execute("SELECT version_num FROM alembic_version").fetchall()
-        if len(revision) != 1 or revision[0][0] not in ("001","002","003","004","005","006","007","008","009"):
+        if len(revision) != 1 or revision[0][0] not in ("001","002","003","004","005","006","007","008","009","010"):
             raise ValueError("Versión incompatible")
         version = int(revision[0][0])
+        if version >= 10:
+            src.execute("SELECT id,datos,autor,version FROM ofertas LIMIT 1")
+            for table in ("business","products"):
+                src.execute(f"SELECT pricing FROM {table} LIMIT 1")
         if version >= 9:
             src.execute("SELECT untracked FROM products LIMIT 1")
             src.execute("SELECT unit FROM movements LIMIT 1")
