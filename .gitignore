@@ -14,3 +14,8 @@ backups/
 *.key
 *.pem
 *.tmp
+client_secret*.json
+credentials.json
+token.json
+*.dpapi
+*.dpapi.*

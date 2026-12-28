@@ -1,3 +1,6 @@
+from contextlib import asynccontextmanager
+from .movil.servicio import servicio
+from .routes import movil
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
@@ -8,11 +11,21 @@ from .routes import recepciones, proveedores, ofertas
 from .http import hosts, invalid, local, unavailable
 from .routes import acceso, configuracion, inventario, ventas, usuarios, caja, clientes, informes
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def ciclo(app):
+    servicio.iniciar()
+    try:
+        yield
+    finally:
+        servicio.detener()
+
+
+app = FastAPI(lifespan=ciclo,docs_url=None, redoc_url=None, openapi_url=None)
 app.middleware("http")(local)
 app.add_exception_handler(RequestValidationError, invalid)
 app.add_exception_handler(SQLAlchemyError, unavailable)
 app.include_router(acceso.router)
+app.include_router(movil.router)
 app.include_router(ofertas.router)
 app.include_router(configuracion.router)
 app.include_router(inventario.router)

@@ -14,10 +14,41 @@ En Inventario → Ofertas, caja y administración pueden crear, editar y desacti
 
 | Función | Interfaz | Servidor |
 |---|---|---|
+| Vista privada y QR | `frontend/src/modulos/movil/ConfigurarPanel.tsx` y `web/` en esa carpeta |
+| Agenda y exportación | `backend/commerce/agenda_movil.py` y `backend/movil/panel.py` |
 | Precios | [Calculadora.tsx](frontend/src/modulos/precios/Calculadora.tsx) | [Objetivo](backend/domain.py) |
 | Promociones | [Ofertas.tsx](frontend/src/modulos/ofertas/Ofertas.tsx) | [Rutas](backend/routes/ofertas.py) y [cálculo](backend/commerce/ofertas.py) |
 
 El cobro vuelve a calcular los descuentos en la transacción. Los importes netos se distribuyen en pesos enteros entre las líneas, se guardan en el comprobante y se usan en informes por categoría. El costo histórico se mantiene para estimar la utilidad.
+
+## Panel móvil · sincronización opcional con Google Sheets
+
+Puedes consultar directamente la hoja privada o publicar una vista de solo lectura para el teléfono, sin gráficos.
+
+1. Instala las dependencias de Windows con `.venv\Scripts\python.exe -m pip install -r requirements.txt`. Si ya instalaste el cliente en este equipo y usuario, omite el paso siguiente.
+2. Con el JSON de escritorio autorizado para Markety fuera del repositorio, ejecuta `.venv\Scripts\python.exe -m backend.movil.seguro "C:\ruta\cliente.json"`. Mantén el original protegido. No envíes credenciales ni las agregues a Git.
+3. En modo administrador abre Configuración → Panel móvil → Vincular cuenta de Google. Autoriza en el navegador la cuenta del negocio. El permiso drive.file se limita a los archivos utilizados con esta aplicación. La autorización abre temporalmente un puerto de retorno en 127.0.0.1.
+4. Confirma el primer envío con Sincronizar ahora o Activar sincronización. Se crea una hoja independiente por perfil. Puedes pausar los envíos automáticos, cambiar la frecuencia (15, 30, 60 o 120 minutos) y enviar manualmente mientras esté pausada. La frecuencia inicial es 60 minutos.
+5. Para cambiar de cuenta, desvincula el perfil. Se conserva el documento anterior y el siguiente envío creará otro. Para revocar también el permiso en Google visita la sección de conexiones de tu cuenta. Si vence la autorización, usa Reautorizar Google con la misma cuenta.
+
+El POS continúa local y con la integración apagada por defecto. Con la opción activa hay envíos al inicio, al cerrar caja y por intervalo. Tras un fallo se reintenta cada dos minutos mientras Markety está abierto. Los cambios se detectan por las versiones de las jornadas locales. La API de caja sigue restringida al equipo. Se utiliza protección de Windows por usuario para el cliente en data/google.dpapi y la autorización en data/<perfil>/movil.dpapi. Los respaldos SQLite no incluyen credenciales. Mantén una sola instancia por perfil.
+
+La pestaña Resumen es generada por Markety. No cambies su nombre, filas, encabezado ni permisos. Una fila reúne las jornadas con la misma fecha de apertura en Chile. Incluye ventas netas de descuentos, número de transacciones, ganancia estimada después de costos y gastos, ventas sin costo conocido, estado de caja, fecha de actualización y tres rankings de hasta tres productos por unidades, kg e ingresos. Los ingresos prorratean descuentos. Se excluyen ventas anuladas y registros sin jornada. Si falta un costo, la ganancia queda en blanco. No se exportan clientes, notas, fiados individuales ni comprobantes. Los días sin jornada no tienen fila.
+
+### Publicar la vista del teléfono
+
+1. Después del primer envío, en Configuración → Panel móvil → Vista privada del celular elige los indicadores y pulsa **Guardar y sincronizar panel**. Espera a que termine. Ocultar indicadores solo afecta a la vista, la pestaña Resumen sigue completa.
+2. Marca, entregas y pagos empiezan desactivados. Los dos últimos requieren Proveedores y se eligen por separado. Incluyen fechas pasadas y futuras, nombres de proveedores, detalle de entrega o saldos según la selección. Evita información personal en el detalle. Las pestañas MarketyPanel y Entregas están reservadas. Desmarcar y sincronizar limpia esos datos de la vista actual, sin borrar el historial de versiones de Google.
+3. Copia el código desde Markety. Con la cuenta propietaria abre https://script.google.com, crea un proyecto privado, reemplaza el contenido de Código.gs y guarda. En Implementar → Nueva implementación → Aplicación web elige ejecutar como tú y acceso **Solo yo**. Revisa y autoriza los permisos de Sheets del script, independientes del permiso de escritorio. Mantén privados la hoja y el proyecto.
+4. Pega la URL final /exec en Markety y vuelve a guardar para generar el QR local. Abre el enlace con la misma cuenta. Añádelo a la pantalla de inicio desde Chrome o Compartir en Safari. La página consulta la hoja al abrir, al pulsar ↻ y cada cinco minutos en primer plano. La fecha de sincronización corresponde al último envío del PC.
+5. Pausar o desvincular deja disponible la última copia. Para retirar el panel archiva la implementación en Apps Script. Si cambias de hoja genera el código de nuevo. Para actualizar la aplicación web sustituye el código y edita la implementación con una versión nueva.
+
+| Componente | Archivo |
+|---|---|
+| Configuración | [PanelMovil.tsx](frontend/src/modulos/movil/PanelMovil.tsx) |
+| API administrativa | [movil.py](backend/routes/movil.py) |
+| Cálculos y rankings | [resumen_movil.py](backend/commerce/resumen_movil.py) |
+| Trabajador, Sheets y protección local | [backend/movil](backend/movil/) |
 
 ## Acceso local
 
@@ -117,6 +148,8 @@ Con ambos servidores detenidos, desde CMD ejecuta
     python tests\integration\registration.py
     python tests\check.py
     python tests\integration\recovery.py
+    python tests\integration\movil.py
+    python tests\integration\panel.py
     python -m alembic check
 
 check.py usa Brave desde Program Files. Define POS_BROWSER con la ruta a otro Chromium si procede. Las pruebas crean perfiles aleatorios test- y start- en data, ignorados por Git. startup.py cierra los procesos que inicia.

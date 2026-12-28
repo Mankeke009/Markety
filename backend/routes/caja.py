@@ -1,3 +1,4 @@
+from ..movil.servicio import servicio
 from fastapi import APIRouter, Request
 from sqlalchemy import select
 
@@ -42,7 +43,9 @@ def close_day(data:Closing,request:Request):
         shift.active=False
         event(db,shift,user,"Cierre",dict(report=report,opening=shift.opening,counted=data.counted,reserve=data.reserve,
               difference=difference,notes=data.notes))
-        return status(db,user,True)
+        resultado = status(db,user,True)
+    servicio.cierre()
+    return resultado
 
 
 @router.post("/register/reopen")

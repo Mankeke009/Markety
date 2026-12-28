@@ -20,6 +20,9 @@ def verify(c,user):
 
     employee={**user,"username":"cajero1"}
     post("login",employee)
+    assert c.get("/api/movil").status_code==403
+    post("movil",{"accion":"enviar"},403)
+    post("movil/panel",{"opciones":{}},403)
     item={"name":"Leche","code":"0002","price":990}
     post("products",{**item,"stock":1},403)
     assert c.get("/api/supply").status_code==403

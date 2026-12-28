@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resumen del negocio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --color: #086859;
+        --tinta: white;
+        --fondo: #f3f6f6;
+        --panel: white;
+        --texto: #172f35;
+        --suave: #52676e;
+        --borde: #dae3e3;
+      }
+      .oscuro {
+        color-scheme: dark;
+        --fondo: #101a21;
+        --panel: #192932;
+        --texto: #edf6f7;
+        --suave: #b7cad1;
+        --borde: #36464d;
+      }
+      body {
+        margin: 0;
+        background: var(--fondo);
+        color: var(--texto);
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 580px;
+        margin: auto;
+        padding: 22px 16px 110px;
+      }
+      header,
+      .linea,
+      nav,
+      section > div {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        margin-bottom: 14px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font-size: 21px;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 17px;
+        margin-bottom: 12px;
+      }
+      small,
+      .suave {
+        font-size: 14px;
+        color: var(--suave);
+      }
+      #logo {
+        width: 46px;
+        height: 46px;
+        object-fit: contain;
+        border-radius: 12px;
+      }
+      #recargar {
+        margin-left: auto;
+        flex: none;
+        font-size: 23px;
+        width: 46px;
+      }
+      button,
+      input {
+        min-height: 44px;
+        font: inherit;
+        color: inherit;
+        border: 1px solid var(--borde);
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      button {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      button[aria-pressed='true'],
+      .principal {
+        background: var(--color);
+        color: var(--tinta);
+        border-color: transparent;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--texto);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #fecha {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        gap: 6px;
+        margin: 20px 0 12px;
+      }
+      input {
+        width: 100%;
+        min-width: 0;
+        font-size: 15px;
+      }
+      section {
+        padding: 17px;
+        border-radius: 16px;
+        background: var(--panel);
+        border: 1px solid var(--borde);
+        margin-top: 12px;
+      }
+      .grande {
+        font-size: clamp(25px, 8vw, 35px);
+        letter-spacing: -0.04em;
+        line-height: 1.3;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .linea {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      #estado {
+        font-size: 13px;
+        border-radius: 20px;
+        background: var(--panel);
+        border: 1px solid var(--borde);
+        padding: 5px 10px;
+      }
+      #aviso {
+        margin-top: 10px;
+        background: #fff0cd;
+        color: #654110;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      .grupo {
+        display: flex;
+        gap: 5px;
+      }
+      .grupo button {
+        flex: 1;
+        padding: 6px 4px;
+      }
+      .fila {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--borde);
+        gap: 10px;
+        display: flex;
+        align-items: center;
+      }
+      .fila:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .fila b {
+        margin-left: auto;
+        text-align: right;
+        flex: none;
+      }
+      .fila p {
+        flex: 1;
+        min-width: 0;
+      }
+      .fila small {
+        display: block;
+      }
+      .fila span {
+        border-radius: 10px;
+        padding: 5px 8px;
+        font-size: 13px;
+        background: var(--fondo);
+      }
+      nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--panel);
+        border-top: 1px solid var(--borde);
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+        justify-content: center;
+      }
+      nav button {
+        width: min(45%, 265px);
+      }
+      #fechaTexto {
+        font-weight: 600;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img id="logo" hidden alt="" />
+        <div>
+          <h1 id="nombre">Resumen del negocio</h1>
+          <small id="subtitulo">Consulta móvil</small>
+        </div>
+        <button id="recargar" aria-label="Actualizar información">↻</button>
+      </header>
+      <div class="linea">
+        <small id="actualizado"></small><span hidden id="estado"></span>
+      </div>
+      <p id="aviso" role="status">Consultando la última sincronización…</p>
+      <div id="fecha">
+        <button id="hoy">Hoy</button><button id="otro">Ayer</button
+        ><input type="date" id="dia" aria-label="Seleccionar fecha" />
+      </div>
+      <p id="fechaTexto"></p>
+      <div id="contenido" aria-live="polite"></div>
+    </main>
+    <nav hidden>
+      <button id="resumen">Resumen</button
+      ><button id="proveedores">Proveedores</button>
+    </nav>
+    <script>
+      const el = (id) => document.getElementById(id)
+      const num = (n) =>
+        Number(n).toLocaleString('es-CL', { maximumFractionDigits: 3 })
+      const clp = (n) => '$' + num(n)
+      const marcar = (b, v) => b.setAttribute('aria-pressed', String(v))
+      const hora = (iso) =>
+        new Date(iso).toLocaleString('es-CL', {
+          timeZone: 'America/Santiago',
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      let datos,
+        agenda = false,
+        modo = 0,
+        secuencia = 0,
+        siguiendo = true
+      function nodo(padre, tag, texto, clase = '') {
+        const n = document.createElement(tag)
+        n.textContent = texto
+        n.className = clase
+        padre.append(n)
+        return n
+      }
+      function diaCercano() {
+        const d = new Date(datos.hoy + 'T12:00:00Z')
+        d.setUTCDate(d.getUTCDate() + (agenda ? 1 : -1))
+        return d.toISOString().slice(0, 10)
+      }
+      function tarjeta(titulo, valor, destacar = false) {
+        const s = nodo(
+          el('contenido'),
+          'section',
+          '',
+          destacar ? 'principal' : '',
+        )
+        nodo(s, 'p', titulo)
+        nodo(s, 'p', valor, 'grande')
+        return s
+      }
+      function resumen() {
+        const v = datos.ventas,
+          o = datos.meta.opciones,
+          c = el('contenido')
+        if (!v) {
+          nodo(c, 'section', 'No hay jornada sincronizada para esta fecha.')
+          return
+        }
+        if (o.ventas) {
+          const s = tarjeta('Ventas de la jornada', clp(v.total), true)
+          nodo(
+            s,
+            'p',
+            num(v.cantidad) + (v.cantidad === 1 ? ' venta' : ' ventas'),
+          )
+        }
+        if (o.ganancia) {
+          if (v.ganancia == null)
+            nodo(
+              c,
+              'section',
+              'Ganancia sin calcular. Faltan costos de compra.',
+            )
+          else tarjeta('Ganancia estimada', clp(v.ganancia))
+        }
+        if (o.productos) {
+          const s = nodo(c, 'section', '')
+          nodo(s, 'h2', 'Productos más vendidos')
+          const filtros = nodo(s, 'div', '', 'grupo')
+          ;['Unidades', 'Kilos', 'Ingresos'].forEach((titulo, i) => {
+            const boton = nodo(filtros, 'button', titulo)
+            marcar(boton, i === modo)
+            boton.onclick = () => {
+              modo = i
+              dibujar()
+              document.querySelector('.grupo button[aria-pressed=true]').focus()
+            }
+          })
+          if (!v.top[modo].length)
+            nodo(s, 'p', 'Sin ventas en esta categoría.', 'fila suave')
+          v.top[modo].forEach(([nombre, n], i) => {
+            const f = nodo(s, 'div', '', 'fila')
+            nodo(f, 'span', String(i + 1))
+            nodo(f, 'p', nombre)
+            nodo(
+              f,
+              'b',
+              modo === 2 ? clp(n) : num(n) + (modo ? ' kg' : ' uds.'),
+            )
+          })
+        }
+      }
+      function compromisos() {
+        const o = datos.meta.opciones
+        const pagos = datos.agenda.filter((f) => f[3] === 'Pago')
+        if (o.pagos)
+          tarjeta(
+            'Por pagar en esta fecha',
+            clp(pagos.reduce((n, f) => n + Number(f[6] || 0), 0)),
+            true,
+          )
+        for (const pago of [false, true]) {
+          if (!(pago ? o.pagos : o.entregas)) continue
+          const bloque = nodo(el('contenido'), 'section', '')
+          nodo(bloque, 'h2', pago ? 'Pagos' : 'Entregas')
+          const filas = datos.agenda.filter((f) => (f[3] === 'Pago') === pago)
+          if (!filas.length)
+            nodo(
+              bloque,
+              'p',
+              pago ? 'Sin pagos programados.' : 'Sin entregas programadas.',
+              'suave',
+            )
+          for (const [
+            ,
+            tiempo,
+            nombre,
+            ,
+            detalle,
+            estado,
+            saldo,
+            nueva,
+          ] of filas) {
+            const f = nodo(bloque, 'div', '', 'fila')
+            const p = nodo(f, 'p', nombre)
+            if (detalle) nodo(p, 'small', detalle)
+            nodo(
+              p,
+              'small',
+              [
+                tiempo,
+                estado,
+                nueva && '→ ' + nueva.split('-').reverse().join('/'),
+              ]
+                .filter(Boolean)
+                .join(' · '),
+            )
+            if (pago && saldo !== '') nodo(f, 'b', clp(saldo))
+          }
+        }
+      }
+      function dibujar() {
+        if (!datos) return
+        const { meta: m, dia, hoy, logo, ventas } = datos
+        if (!m.opciones.proveedores) agenda = false
+        const raiz = document.documentElement
+        raiz.classList.toggle('oscuro', !!m.oscuro)
+        const color = /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#086859'
+        raiz.style.setProperty('--color', color)
+        const canales = color
+          .slice(1)
+          .match(/../g)
+          .map((x) => parseInt(x, 16) / 255)
+          .map((x) =>
+            x <= 0.04 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4),
+          )
+        raiz.style.setProperty(
+          '--tinta',
+          canales[0] * 0.2126 + canales[1] * 0.7152 + canales[2] * 0.0722 >
+            0.179
+            ? '#101820'
+            : 'white',
+        )
+        el('nombre').textContent = m.nombre
+        el('logo').hidden = !/^data:image\/(png|jpeg);base64,/.test(logo)
+        if (!el('logo').hidden) el('logo').src = logo
+        el('subtitulo').textContent = agenda
+          ? 'Agenda de proveedores'
+          : 'Resumen comercial'
+        el('actualizado').textContent = 'Sincronizado · ' + hora(m.actualizado)
+        el('estado').hidden =
+          !m.opciones.caja || agenda || (dia !== hoy && !ventas)
+        el('estado').textContent =
+          'Caja ' +
+          (dia === hoy
+            ? m.caja
+              ? 'abierta'
+              : 'cerrada'
+            : (ventas?.estado || '').toLowerCase())
+        el('dia').value = dia
+        el('otro').textContent = agenda ? 'Mañana' : 'Ayer'
+        marcar(el('hoy'), dia === hoy)
+        marcar(el('otro'), dia === diaCercano())
+        el('fechaTexto').textContent = new Date(
+          dia + 'T12:00:00Z',
+        ).toLocaleDateString('es-CL', {
+          timeZone: 'UTC',
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
+        document.querySelector('nav').hidden = !m.opciones.proveedores
+        marcar(el('resumen'), !agenda)
+        marcar(el('proveedores'), agenda)
+        el('contenido').replaceChildren()
+        if (agenda) compromisos()
+        else resumen()
+      }
+      function aviso(texto) {
+        el('aviso').hidden = !texto
+        el('aviso').textContent = texto
+      }
+      function cargar(dia) {
+        const id = ++secuencia
+        el('recargar').disabled = true
+        aviso('Consultando la hoja…')
+        google.script.run
+          .withFailureHandler(() => {
+            if (id !== secuencia) return
+            el('recargar').disabled = false
+            el('dia').value = datos?.dia || ''
+            aviso(
+              'No se pudo actualizar. Revisa internet y tu cuenta de Google.' +
+                (datos ? ' Se conserva la consulta anterior.' : ''),
+            )
+          })
+          .withSuccessHandler((res) => {
+            if (id !== secuencia) return
+            datos = res
+            siguiendo = res.dia === res.hoy
+            el('recargar').disabled = false
+            dibujar()
+            aviso(
+              Date.now() - Date.parse(res.meta.actualizado) >
+                (res.meta.minutos + 10) * 60000
+                ? 'La información puede estar desactualizada. Revisa la sincronización del computador.'
+                : '',
+            )
+          })
+          .consultar(dia || '')
+      }
+      el('dia').onchange = (e) => {
+        if (e.target.value) cargar(e.target.value)
+      }
+      el('otro').onclick = () => {
+        if (datos) cargar(diaCercano())
+      }
+      el('hoy').onclick = () => cargar()
+      el('recargar').onclick = () => cargar(siguiendo ? '' : datos?.dia)
+      el('resumen').onclick = () => {
+        agenda = false
+        dibujar()
+      }
+      el('proveedores').onclick = () => {
+        agenda = true
+        dibujar()
+      }
+      setInterval(() => {
+        if (!document.hidden && !el('recargar').disabled)
+          cargar(siguiendo ? '' : datos?.dia)
+      }, 300000)
+      cargar()
+    </script>
+  </body>
+</html>

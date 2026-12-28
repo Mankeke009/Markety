@@ -1,3 +1,4 @@
+import { PanelMovil } from '../modulos/movil/PanelMovil'
 import { Precios } from '../modulos/precios/Calculadora'
 import {
   ModoAdministrador,
@@ -186,6 +187,7 @@ export function EspacioTrabajo({
                 <Configuracion errors={errors} value={draft} set={set} />
                 <Guardar busy={busy} label="Guardar cambios" />
               </form>
+              <PanelMovil proveedores={b.modules.includes('proveedores')} />
               <Precios />
               <CambiarClave session={session} />
             </section>
